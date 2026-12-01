@@ -100,7 +100,7 @@
   "note.controls": "previous, play / pause and next; shows while music plays",
   "action.resetAll": "Reset everything",
   "action.resetAllConfirm": "Click again to reset",
-  "action.resetAll.hint": "Every option goes back to its default. Spotify and your calendars stay connected.",
+  "action.resetAll.hint": "Every option goes back to its default. Your calendars stay connected.",
   "clock_24h": "24-hour clock",
   "world_clock_mode.both": "Home and World",
   "world_clock_mode.page": "World page",

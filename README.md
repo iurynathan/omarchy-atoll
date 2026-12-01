@@ -2,126 +2,149 @@
 
 [English](README.en.md) · [Español](README.es.md)
 
-Ilha nativa do **omarchy-shell**, feita em QML/Quickshell: relógio, clima,
-mídia MPRIS, equalizador e avisos em uma pílula na barra. O painel aberto reúne
-Início, Mundo, Agenda e Água. Reinicia junto com o shell; não há processo
-Python, janela GTK ou autostart separado.
+Uma ilha dinâmica para a barra do [Omarchy](https://omarchy.org). A pílula mostra
+hora, clima, música e avisos; ao abrir, vira um painel com Início, Mundo, Agenda
+e Água. É um plugin nativo do `omarchy-shell` em QML: reinicia junto com o shell,
+segue o tema ativo e não roda nenhum processo à parte.
 
 ![Pílula na barra](docs/compact.png)
-![Painel aberto](docs/expanded.png)
 
-## Instalar ou atualizar
+<p>
+  <img src="docs/expanded.png" alt="Início" width="32%">
+  <img src="docs/agenda.png" alt="Agenda" width="32%">
+  <img src="docs/world.png" alt="Mundo" width="32%">
+</p>
 
-Requer Omarchy com `omarchy-shell` e suporte a plugins:
+## Instalar
+
+Requer Omarchy com `omarchy-shell` e suporte a plugins.
 
 ```bash
 omarchy plugin add https://github.com/iurynathan/omarchy-island.git --enable
+```
+
+Para atualizar ou remover:
+
+```bash
 omarchy plugin update iurynathan.island-settings
 omarchy plugin remove iurynathan.island-settings
 ```
 
-Na primeira abertura do painel **Início**, a própria ilha pergunta:
-- se você deseja **substituir os atalhos globais** de Calendário (`Super+Ctrl+Alt+D`) e Relógio mundial (`Super+Ctrl+Alt+E`) em `~/.config/hypr/bindings.lua` para abrirem a Agenda e o Mundo da ilha;
-- e, caso os widgets padrão (`omarchy.clock`, `omarchy.weather`, `omarchy.elsewhen`) continuem ativos ao lado dela, oferece **1 clique para centralizar a ilha e ocultá-los**.
+Na primeira abertura, o Início oferece duas integrações, ambas reversíveis em
+**Configurações → Geral → Integração com o Omarchy**:
 
-Ambas as opções continuam reversíveis a qualquer momento em **Configurações → Geral → Integração com o Omarchy** (desativar os atalhos restaura o comportamento padrão do Omarchy). Os dados da ilha ficam fora da pasta do plugin.
+- trocar os atalhos de Calendário (`Super+Ctrl+Alt+D`) e Relógio mundial
+  (`Super+Ctrl+Alt+E`) para abrirem a Agenda e o Mundo da ilha;
+- centralizar a ilha e ocultar os widgets padrão de relógio, clima e fuso.
 
-Dependências básicas: Quickshell e Omarchy.
-Recursos usam `curl` (clima/iCal), `dbus` (`dbus-monitor`, notificações),
-`libsecret` (`secret-tool`, chaveiro do iCal), `pipewire-audio` (`pw-play`, sons),
-`libnotify` (`notify-send`, ações de água) e os sons `sound-theme-freedesktop`.
-O áudio e MPRIS usam os serviços do Quickshell. O pacote Arch **`cava`** é
-opcional para o equalizador reativo.
+Usa `curl` (clima e iCal), `libsecret` (chaveiro), `pipewire-audio` (sons) e
+`libnotify` (notificações da água). Opcionais: `cava` para o equalizador reativo
+e `sound-theme-freedesktop` para os sons de aviso.
 
-## Usar e personalizar
+## O que a ilha faz
 
-- Clique na pílula ou use hover, conforme a configuração, para abrir o painel.
-  Clique direito (ou `Ctrl+,` com o painel aberto) abre as configurações. `Esc` fecha o painel.
-- O painel abre a partir da posição da ilha na barra e coordena-se com os popouts nativos do Omarchy. Nas laterais, a ilha usa um formato compacto para relógio, mídia e avisos. Em Barra, use Tab e Enter para escolher uma peça e as setas do inspetor para movê-la.
-- Com mais de um player disponível, escolha a fonte em Início. A escolha vale para todos os monitores na sessão e volta a Automático quando o player escolhido fecha.
-- Início mostra hora, previsão, próximo compromisso (**A seguir**), bloco de foco, player, volume e calendário. Mundo mostra
-  cidades/fusos com simulador de horário (**-12h a +12h**), diferença relativa e indicador dia/noite. Agenda lê iCal. Água oferece consumo com doses rápidas, lembretes e dois modelos.
-- Barra permite ordenar peças, ativar/desativar, ajustar espaçamento, fonte,
-  cor e tamanho com limites, além de opções próprias como formatos de data.
-- Em **Informações → Início**, use as setas para ordenar os sete blocos (clima, mídia, a seguir, foco, não perturbe, calendário e relógios) e escolha quais aparecem abaixo da hora e da data. Em **Informações → Relógio**, busque uma cidade, confira a hora local e salve. É possível renomear ou remover cada um dos até 12 relógios.
-- **Clima:** Início mostra a fonte e o horário dos dados, com atualização manual e previsão para as próximas seis horas. Em Informações → Clima, busque pelo nome da cidade ou use a localização automática.
-- **Perfis de layout:** Em Barra, salve versões diferentes da aparência e do arranjo das peças. Importe e exporte essas preferências visuais em JSON.
-- **Não perturbe:** Em Avisos, silencie a ilha por 30 minutos, por uma hora ou até desligar. O Não perturbe do Omarchy continua valendo. Ative Mostrar Não perturbe no Início para escolher a duração pelo painel e ver quando o prazo termina.
-- O preview de demonstração mostra a peça selecionada mesmo desativada, com
-  cenários de mídia e avisos. Também há captura da barra real. O demo não toca
-  mídia, envia avisos nem altera o consumo de água.
-- Mídia configura capa arredondada, players ignorados, prévia de faixa e EQ.
-  Volume controla a saída PipeWire e acompanha alterações externas.
-- Aparência oferece cores com seletor visual. Geral configura abertura,
-  animações, hover, abas e idioma (automático, inglês, português ou espanhol).
-  Sem escolha explícita do Omarchy, o idioma automático usa inglês.
-- Avisos tem botões para testar imediatamente notificação, água, agenda e
-  seus sons, sem cadastrar dados nem esperar; Não perturbe é respeitado.
-- Avisos reúne notificações, não perturbe, água e agenda. Notificações gerais
-  vêm ativadas por padrão, respeitando um `false` salvo. A prévia de música
-  pode continuar com avisos gerais desligados; durante não perturbe depende
-  da exceção explícita em Mídia. Sons e outros avisos continuam silenciados.
+**Pílula.** Mostra as peças que você escolher: hora, data, clima, capa, faixa,
+controles, equalizador, volume. Avisos aparecem nela em três níveis: calma
+(música, foco), atenção (reunião em até 5 minutos, lembrete de água) e agora
+(reunião em andamento). Quando a reunião tem link, o botão **Entrar** fica na
+própria pílula; no lembrete de água, um botão registra um copo sem abrir nada.
 
-No Início, os dias com eventos mostram as cores dos calendários. Selecione um dia para abrir sua lista na Agenda. A previsão mais recente pode ser recuperada por até 24 horas após reiniciar o shell. O painel indica a data e a hora dos dados recuperados e omite as horas que já passaram.
+![Contagem para a próxima reunião](docs/meeting.png)
+
+**Início.** O que importa agora vem primeiro: uma reunião em até 30 minutos ou
+um bloco de foco ativo sobem para o topo com destaque. Abaixo ficam clima,
+música, Não perturbe e a semana atual com os dias que têm eventos.
+
+**Mundo.** Até 12 cidades, com a diferença de horário e um controle para simular
+outro horário (de −12 h a +12 h).
+
+**Agenda.** Até 10 calendários iCal (Google, Outlook, iCloud). O link fica no
+chaveiro do sistema, nunca no arquivo de configuração. Mostra o mês, os próximos
+eventos, filtro por calendário, detalhes do evento e o link da reunião.
+
+**Água.** Meta diária, doses rápidas, desfazer a última dose e lembretes dentro
+de um horário.
+
+<p>
+  <img src="docs/water.png" alt="Água" width="49%">
+  <img src="docs/presentation.png" alt="Modo apresentação" width="49%">
+</p>
+
+**Modo apresentação.** O botão de olho cortado no painel esconde eventos,
+notificações e música da ilha em todos os monitores. Pode ligar sozinho ao
+compartilhar ou gravar a tela (Avisos → Notificações).
+
+## Configurações
+
+Clique com o botão direito na pílula, use a engrenagem do painel ou `Ctrl+,`.
 
 ![Configurações](docs/settings.png)
 
-O calendário mensal fica fixo enquanto a lista de eventos rola. Os dias com compromissos são marcados e os eventos mostram o nome e a cor de cada calendário. Abra um evento para ver horários, descrição e o link da reunião, quando disponível.
+| Aba | O que tem |
+|---|---|
+| Barra | ordem das peças, opções de cada peça, perfis de layout, prévia ao vivo |
+| Mídia | estilo do equalizador, capa, players ignorados, prévia de faixa |
+| Aparência | cores, fonte e tamanho |
+| Informações | relógio, cidades, clima, calendário e a ordem dos blocos do Início |
+| Avisos | calendários, notificações, Não perturbe, água e agenda, com botões de teste |
+| Geral | abertura, hover, abas, integração com o Omarchy, idioma e restaurar padrões |
 
-- **Próxima reunião e ações rápidas na pílula:** Ative o aviso em Avisos → Agenda e ajuste a antecedência. Quando houver link de reunião, a própria pílula exibe **Entrar** em 1 clique (e os cartões da Agenda e do Início oferecem **Copiar link**). Nos lembretes de água, a pílula exibe **+250 ml** para registrar sem abrir abas. Som e Não perturbe seguem suas preferências.
-- **Bloco de foco e automação de contexto:** Inicie sessões rápidas de foco (15m, 25m ou 45m) pelo Início ou IPC, com contagem na pílula e pausa opcional de notificações/água mantendo alertas de reunião. Em Avisos → Notificações, ative opcionalmente o **Modo apresentação automático** ao compartilhar/gravar tela e a **pausa de sons e água durante chamadas** com microfone ativo.
-- **Modo apresentação:** Abra a ilha e clique no olho cortado ao lado das abas (ou use a detecção automática de captura). A pílula sinaliza o modo ativo. O mesmo botão desliga o modo, que vale para todos os monitores da sessão. Só o conteúdo da própria ilha é ocultado.
-- **Falha ao atualizar:** Abra o status na Agenda para ver o motivo e a data da última atualização bem-sucedida. A última lista carregada fica disponível nesta sessão e seus eventos deixam de gerar avisos enquanto a fonte estiver desatualizada.
+Ações que apagam algo (restaurar layout, peça, cidade, água de hoje, tudo) pedem
+um segundo clique.
 
-![Contagem para a próxima reunião](docs/meeting.png)
-![Modo apresentação ativo](docs/presentation.png)
+## Mouse e teclado
 
-Adicione até 10 calendários em Avisos → Calendários. Personalize nome, cor, conta ou organização e lembretes por fonte. Na Agenda, filtre por calendário e abra um evento para ver horários e descrição. Próximos eventos cobrem 7 dias por padrão, com ajuste de 1 a 30.
+| Onde | Ação |
+|---|---|
+| Pílula | clique abre o painel · botão do meio toca/pausa · roda ajusta o volume · direito abre as Configurações |
+| Painel | `1`–`4` ou `←`/`→` trocam de aba · `Ctrl+,` abre as Configurações · `Esc` fecha |
+| Configurações | `1`–`6` trocam de aba · `PgUp`/`PgDn` rolam · `Esc` fecha |
 
-Agenda aceita link iCal HTTPS/webcal, guardado no chaveiro do sistema via
-`secret-tool`, sem URL no JSON ou nos argumentos dos processos. Inclui
-atualização e recorrências com limites; regras não suportadas são sinalizadas
-como resultado parcial. Requer chaveiro desbloqueado. Contas **Google e Spotify
-via OAuth estão no backlog**, incluindo playlist e dispositivo remoto da Web
-API. Players locais continuam funcionando por MPRIS, inclusive Spotify.
+Aberto por hover, o painel não toma o teclado de quem está digitando; um clique
+dentro dele passa o teclado para o painel.
 
-Configuração: `~/.config/linux-island/config.json`. Água:
-`~/.local/state/linux-island/water.json`. São respeitados `XDG_CONFIG_HOME` e
-`XDG_STATE_HOME`. Nomes históricos dos diretórios foram mantidos para preservar
-os dados. Chaves antigas sem consumidor ficam inertes; não apague o chaveiro
-para atualizar. Redefinir tudo exige confirmação na interface e não desconecta
-o chaveiro iCal.
-
-Comandos úteis:
+Pela linha de comando:
 
 ```bash
-omarchy-shell shell summon iurynathan.island-settings '{"page":"bar"}'
-omarchy-shell island toggle home   # home, world, agenda, water
-omarchy-shell island show agenda
+omarchy-shell island show agenda     # home, world, agenda, water
+omarchy-shell island toggle home
 omarchy-shell island hide
-omarchy-shell island focus 25      # 0 ou stopFocus encerra
+omarchy-shell island settings alerts # bar, media, look, information, alerts, general
+omarchy-shell island focus 25        # 0 encerra
 omarchy-shell island drink 250
-omarchy restart shell
 ```
 
-## Desenvolvimento e validação
+## Dados
 
-O runtime está em `shell-plugin/`; para sincronizar alterações locais durante o
-desenvolvimento use `./scripts/dev-sync.sh`. Toda a suíte de testes usa apenas o
-runner nativo do Node.js (`node --test`, zero pacotes `npm` ou Python) e fixtures
-QML puras executadas no Quickshell (`qs -p`):
+| Arquivo | Conteúdo |
+|---|---|
+| `~/.config/linux-island/config.json` | preferências |
+| `~/.local/state/linux-island/water.json` | consumo de água do dia |
+| `~/.cache/linux-island/` | última previsão e localização |
+| chaveiro do sistema | links iCal |
+
+`XDG_CONFIG_HOME`, `XDG_STATE_HOME` e `XDG_CACHE_HOME` são respeitados. O nome
+`linux-island` vem do projeto original e foi mantido para preservar os dados.
+
+## Desenvolvimento
+
+O código fica em `shell-plugin/`. Para testar uma alteração no seu desktop:
 
 ```bash
-node --test                         # roda toda a suíte (unitários, contratos estáticos e runtime QML)
-node --test tests/unit/*.test.js    # modelos JS, manifestos, i18n, contratos QML e dev-sync (~0.4s)
-node --test tests/runtime/*.test.js # testes QML isolados no Quickshell com mocks de rede/chaveiro/áudio
+./scripts/dev-sync.sh
 ```
 
-Os testes QML requerem uma sessão Omarchy/Wayland e criam diretórios temporários
-isolados com mocks para lembretes/rede/chaveiro/Hyprland, sem tocar nos seus
-dados reais. Antes de testes manuais que gravem preferências, faça backup do
-config e restaure ao fim. Confira visualmente com `grim`; arrasto deve ser manual.
-Plano, decisões, evidências e pendências estão em
-[PLANO-PAINEL-CONFIGURACOES.md](docs/PLANO-PAINEL-CONFIGURACOES.md).
+Os testes usam só o runner do Node.js e o Quickshell, sem dependências `npm`:
 
-Licença MIT: [LICENSE](LICENSE).
+```bash
+node --test tests/unit/*.test.js                 # modelos, contratos e i18n
+node --test --test-concurrency=1 tests/runtime/  # componentes QML no Quickshell
+```
+
+Os testes de runtime precisam de uma sessão Wayland do Omarchy e rodam em
+diretórios temporários, sem tocar nos seus dados.
+
+## Créditos e licença
+
+Começou como o [linux-island](https://github.com/mrlazarias/linux-island), de
+Murilo Azarias. Licença MIT: [LICENSE](LICENSE).
