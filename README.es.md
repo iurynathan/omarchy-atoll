@@ -1,5 +1,7 @@
 # Omarchy Island
 
+[![CI](https://github.com/iurynathan/omarchy-island/actions/workflows/ci.yml/badge.svg)](https://github.com/iurynathan/omarchy-island/actions/workflows/ci.yml) [![CodeQL](https://github.com/iurynathan/omarchy-island/actions/workflows/codeql.yml/badge.svg)](https://github.com/iurynathan/omarchy-island/actions/workflows/codeql.yml)
+
 [Português](README.md) · [English](README.en.md)
 
 Una isla dinámica para la barra de [Omarchy](https://omarchy.org). La píldora
@@ -118,6 +120,24 @@ omarchy-shell island settings alerts # bar, media, look, information, alerts, ge
 omarchy-shell island focus 25        # 0 lo termina
 omarchy-shell island drink 250
 ```
+
+## Seguridad
+
+Cada push y PR pasa por el [CI](https://github.com/iurynathan/omarchy-island/actions/workflows/ci.yml):
+
+- el validador oficial de Omarchy (`omarchy plugin validate`), el mismo que ejecuta `omarchy plugin add`;
+- pruebas unitarias y de contrato, incluido un contrato de seguridad;
+- búsqueda de secretos en todo el historial (Gitleaks), análisis del código y de los workflows (CodeQL y zizmor) y ShellCheck.
+
+El contrato de seguridad ([tests/unit/security_contracts.test.js](tests/unit/security_contracts.test.js)) hace fallar el CI si el plugin:
+
+- ejecuta un programa fuera de la lista conocida, o ejecuta algo a través de un shell;
+- accede a una dirección que no sea `api.open-meteo.com`, `geocoding-api.open-meteo.com` o `ipwho.is`, o usa HTTP sin TLS;
+- abre un enlace sin pasar por el filtro que solo acepta `https://`;
+- incluye symlinks, binarios o archivos ejecutables.
+
+El plugin no tiene dependencias de terceros. Los enlaces iCal se quedan en el
+llavero del sistema y llegan a `curl` por la entrada estándar, nunca como argumento.
 
 ## Datos
 
