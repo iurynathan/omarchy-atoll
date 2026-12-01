@@ -148,7 +148,7 @@ Column {
   }
 
   // Redefinir tudo fica no fim de Geral, longe do topo: apaga todas as escolhas
-  // e pede um segundo clique. A conta do Spotify e os calendários continuam.
+  // e pede um segundo clique. Os calendários continuam conectados.
   SettingSection {
     title: root.strings.t("section.reset")
     SettingRow {

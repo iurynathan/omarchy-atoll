@@ -100,7 +100,7 @@
   "note.controls": "anterior, reproduzir / pausar e próxima; aparece com música tocando",
   "action.resetAll": "Redefinir tudo",
   "action.resetAllConfirm": "Clique de novo para redefinir",
-  "action.resetAll.hint": "Todas as opções voltam ao padrão. O Spotify e os calendários continuam conectados.",
+  "action.resetAll.hint": "Todas as opções voltam ao padrão. Os calendários continuam conectados.",
   "clock_24h": "Formato 24 horas",
   "world_clock_mode.both": "Início e Mundo",
   "world_clock_mode.page": "Página Mundo",
