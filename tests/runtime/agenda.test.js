@@ -1,0 +1,143 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { describe, it } = require('node:test');
+const { runQsTest } = require('../helpers/qs_harness');
+
+function formatWallInZone(date, timeZone) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(date)
+      .map((p) => [p.type, p.value])
+  );
+  return `${parts.year}${parts.month}${parts.day}T${parts.hour}${parts.minute}${parts.second}`;
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+describe('Agenda runtime (Quickshell)', () => {
+  it('syncs private iCal feed via curl stdin, resolves TZID, preserves stale cache on error, and reconnects', async () => {
+    const nowMs = Date.now();
+    const startDate = new Date(nowMs + 3600 * 1000);
+    const endDate = new Date(nowMs + 7200 * 1000);
+    const startWall = formatWallInZone(startDate, 'America/Maceio');
+    const endWall = formatWallInZone(endDate, 'America/Maceio');
+
+    const nextMonthDate = new Date();
+    nextMonthDate.setDate(1);
+    nextMonthDate.setMonth(nextMonthDate.getMonth() + 1);
+    nextMonthDate.setDate(17);
+    const nextMonthStamp = `${nextMonthDate.getFullYear()}${pad2(nextMonthDate.getMonth() + 1)}${pad2(nextMonthDate.getDate())}`;
+
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'BEGIN:VEVENT',
+      'UID:runtime-fixture',
+      'SUMMARY:Runtime fixture',
+      `DTSTART;TZID=America/Maceio:${startWall}`,
+      `DTEND;TZID=America/Maceio:${endWall}`,
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:next-month-fixture',
+      'SUMMARY:Next month fixture',
+      `DTSTART:${nextMonthStamp}T120000Z`,
+      `DTEND:${nextMonthStamp}T130000Z`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+      '',
+    ].join('\n');
+
+    await runQsTest({
+      qmlFile: 'agenda_feed.qml',
+      expectMarker: 'ISLAND_AGENDA_RUNTIME_OK',
+      timeoutMs: 20000,
+      env: {
+        ISLAND_TEST_EXPECTED: String(Math.floor(startDate.getTime() / 1000)),
+      },
+      files: {
+        secret: 'https://example.invalid/calendar.ics\n',
+        'calendar.ics': ics,
+      },
+      mocks: {
+        'secret-tool': `
+case "$1" in
+  lookup) cat "$ISLAND_TEST_DIR/secret" ;;
+  clear) rm -f "$ISLAND_TEST_DIR/secret" ;;
+  store) cat > "$ISLAND_TEST_DIR/secret" ;;
+  *) exit 2 ;;
+esac
+`,
+        curl: `
+for arg in "$@"; do [[ "$arg" != https:* ]] || exit 2; done
+IFS= read -r input
+[[ "$input" == 'url = "https://example.invalid/calendar.ics"' ]] || exit 3
+if [[ -e "$ISLAND_TEST_DIR/first-refresh" && ! -e "$ISLAND_TEST_DIR/failed-refresh" ]]; then
+  touch "$ISLAND_TEST_DIR/failed-refresh"
+  exit 22
+fi
+touch "$ISLAND_TEST_DIR/first-refresh"
+cat "$ISLAND_TEST_DIR/calendar.ics"
+`,
+      },
+    });
+  });
+
+  it('manages 10 multi-source slots, isolates broken feeds, deduplicates reminderIds, and never writes URLs to config.json', async () => {
+    await runQsTest({
+      qmlFile: 'agenda_sources.qml',
+      expectMarker: 'ISLAND_SOURCES_OK',
+      timeoutMs: 24000,
+      files: {
+        'ical-url': 'https://example.invalid/legacy\n',
+      },
+      mocks: {
+        'secret-tool': `#!/usr/bin/env bash
+[[ \${!#} =~ ^ical-url(-([2-9]|10))?$ ]] || exit 2
+file="$ISLAND_TEST_DIR/\${!#}"
+case "$1" in
+  lookup) [[ -f "$file" ]] && cat "$file" ;;
+  store) cat > "$file" ;;
+  clear) rm -f "$file" ;;
+esac
+`,
+        curl: `#!/usr/bin/env bash
+for arg in "$@"; do [[ "$arg" != https:* ]] || exit 2; done
+IFS= read -r url
+[[ "$url" != *broken* ]] || exit 22
+today="$(date +%Y%m%d)"
+printf '%s\\n' BEGIN:VCALENDAR
+for ((event=0; event<40; event++)); do
+  printf '%s\\n' BEGIN:VEVENT "UID:shared-$event" "SUMMARY:Event $event" "DTSTART:\${today}T180000" "DTEND:\${today}T190000" 'DESCRIPTION:<img src="https://example.invalid/pixel">\\nPlain details' END:VEVENT
+done
+printf '%s\\n' END:VCALENDAR
+`,
+      },
+      verify: (sandbox) => {
+        const rawConfig = sandbox.readFile('config/linux-island/config.json');
+        assert.equal(rawConfig.includes('https:'), false, 'Private calendar URL leaked into config.json');
+        const parsed = JSON.parse(rawConfig);
+        assert.equal(parsed.agenda_sources['ical-url-2'].color, '#2288cc');
+      },
+    });
+  });
+
+  it('renders AgendaView with fixed calendar header, sanitized Qt rich text, sync disclosures, and scroll restoration', async () => {
+    await runQsTest({
+      qmlFile: 'agenda_view.qml',
+      expectMarker: 'ISLAND_AGENDA_VIEW_OK',
+      timeoutMs: 12000,
+    });
+  });
+});

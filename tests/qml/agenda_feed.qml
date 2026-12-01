@@ -1,0 +1,71 @@
+import QtQuick
+import Quickshell
+import "../../shell-plugin" as Island
+
+ShellRoot {
+  property int stage: 0
+  property real successfulSync: 0
+
+  QtObject {
+    id: config
+    function value(key, fallback) { return fallback }
+  }
+
+  Island.AgendaFeed {
+    id: agenda
+    store: config
+    onStatusChanged: {
+      if (status === "ready") {
+        const expectedMs = Number(Quickshell.env("ISLAND_TEST_EXPECTED")) * 1000
+        if (events.length !== 1 || Math.abs(events[0].start - expectedMs) > 1000)
+          throw new Error("Event/timezone verification failed")
+        if (stage === 0) {
+          stage = 1
+          const next = new Date()
+          next.setMonth(next.getMonth() + 1)
+          agenda.setMonth(next.getFullYear(), next.getMonth())
+        } else if (stage === 4) {
+          console.log("ISLAND_AGENDA_RUNTIME_OK")
+          Qt.quit()
+        }
+      } else if (status === "fetch-error" && stage === 2) {
+        if (!stale || events.length !== 1 || lastUpdated.getTime() !== successfulSync)
+          throw new Error("Failed refresh lost usable cached events or the last success")
+        stage = 3
+        Qt.callLater(function () {
+          if (!agenda.disconnectCalendar()) throw new Error("Disconnect failed")
+        })
+      } else if (status === "disconnected" && stage === 3) {
+        stage = 4
+        Qt.callLater(function () {
+          if (!agenda.connectCalendar("https://example.invalid/calendar.ics"))
+            throw new Error("Connect failed")
+        })
+      }
+    }
+  }
+
+  Timer {
+    interval: 100
+    running: true
+    repeat: true
+    onTriggered: {
+      if (stage === 1 && !agenda.busy && agenda.calendarEvents.some(e => e.title === "Next month fixture")) {
+        if (agenda.events.length !== 1 || agenda.calendarEvents.length !== 1)
+          throw new Error("Month view changed reminder window")
+        successfulSync = agenda.lastUpdated.getTime()
+        stage = 2
+        agenda.refresh()
+      }
+    }
+  }
+
+  Timer {
+    interval: 14000
+    running: true
+    onTriggered: {
+      console.error("ISLAND_AGENDA_RUNTIME_TIMEOUT")
+      Qt.quit()
+    }
+  }
+}

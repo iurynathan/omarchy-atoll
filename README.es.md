@@ -1,167 +1,121 @@
-<div align="center">
+# Omarchy Island
 
-# omarchy-island
+[Português](README.md) · [English](README.en.md)
 
-[Português](README.md) | [English](README.en.md) | **Español**
+Isla nativa de **omarchy-shell**, desarrollada en QML/Quickshell: reloj,
+clima, música MPRIS, ecualizador y avisos en la barra. El panel contiene Inicio,
+Mundo, Agenda y Agua. Reinicia con el shell, sin runtime Python, ventana GTK
+ni autostart separado.
 
-**Dynamic Island nativa para Omarchy (Hyprland + Wayland).**
+![Barra](docs/compact.png)
+![Panel abierto](docs/expanded.png)
 
-Basado en [linux-island](https://github.com/mrlazarias/linux-island) de Murilo Azarias, rediseñado para integrarse en la barra de 26px de Omarchy, abrirse como un panel flotante debajo de la barra, funcionar en múltiples monitores y sincronizarse automáticamente con los temas y el audio del sistema.
+## Instalar o actualizar
 
-![Píldora compacta integrada en la barra de Omarchy](docs/compact.png)
-
-*Modo compacto en `y = 0` (26px), integrado directamente en la barra junto a `omarchy.indicators`.*
-
-![Panel Inicio abierto debajo de la barra](docs/expanded.png)
-
-*Panel abierto debajo de la barra (`y = 30px`) manteniendo el reloj, la portada, el clima y el ecualizador visibles en la barra.*
-
-</div>
-
----
-
-## 🎨 Diseño y Arquitectura
-
-`omarchy-island` está diseñado para comportarse como un módulo nativo de `omarchy-shell` sin modificar ningún archivo empaquetado en `/usr/share/omarchy/`.
-
-```mermaid
-flowchart LR
-    A["Omarchy Bar (26px)"] -->|"centerBegin: indicators"| B["omarchy.spacer (auto-sync)"]
-    B -->|"centerEnd: system-update"| A
-    C["Island Pill (Overlay y=0, 26px)"] -.->|"ocupa el centro de la barra"| B
-    C -->|"hover / clic"| D["Popup Window (Overlay y=30px)"]
-    E["Theme Hook / theme.generation"] -->|"colors.toml"| C
-    E -->|"colors.toml"| D
-    F["PipeWire (wpctl + pactl + cava opcional)"] <-->|"volumen y audio reactivo"| D
-```
-
-### Decisiones de UX/UI
-- **Dos ventanas `gtk-layer-shell` independientes:** la píldora de la barra (`y = 0`, 26px, sin borde) y el panel expandido (`y = 30px`, esquinas redondeadas) son superficies separadas. Al abrir el panel, el reloj sigue visible en la barra (igual que el `omarchy.clock` original).
-- **Espaciador dinámico (`omarchy.spacer`):** cada vez que cambia el ancho de la píldora compacta (música sonando/pausada, fecha o clima activados/desactivados), la isla ajusta automáticamente el tamaño de `omarchy.spacer` en `~/.config/omarchy/shell.json`, manteniendo los iconos de `centerBegin` pegados al reloj.
-- **Barra de navegación fija arriba:** las pestañas (**Inicio**, **Mundo**, **Agenda**, **Agua**), el botón **Fijar abierta** (*Pin*) y el acceso a **Ajustes** permanecen siempre en el mismo sitio en la parte superior del panel, sin importar la altura de cada página.
-- **No se cierra al hacer clic dentro:** hacer clic en zonas libres del panel no lo cierra por accidente; se cierra al apartar el ratón (margen de 900 ms), al hacer clic en la píldora de la barra o al desfijar el Pin.
-- **Multi-monitor sincronizado:** crea una instancia anclada en cada monitor conectado (`monitor-added` / `monitor-removed`), compartiendo reproductor, volumen, clima, agenda e hidratación.
-- **Tema vivo de Omarchy:** lee `background`, `foreground` y `accent` del `colors.toml` del tema activo y se actualiza al instante mediante `Gio.FileMonitor` en `theme.generation` + hook `theme-set.d`.
-
----
-
-## ✨ Funcionalidades
-
-### 1. Inicio: Reloj, Clima de 5 días y Reproductor
-- **Reloj y fecha:** formato 24h o 12h, fecha completa e idioma en **Español, Português e English** (`i18n`).
-- **Clima y pronóstico de 5 días:** temperatura actual, sensación térmica, mínima/máxima y probabilidad de lluvia vía [Open-Meteo](https://open-meteo.com/), con detección automática por IP ([ipwho.is](https://ipwho.is/)) o ciudad manual.
-- **Música (MPRIS):** compatible con Spotify, YouTube Music / YouTube en navegador (Chrome, Firefox, Brave…), VLC, mpv, Rhythmbox, etc.
-  - **Cambio de pista en navegadores:** detecta actualizaciones tardías de `mpris:artUrl` para actualizar la portada en lugar de quedarse con el icono genérico del navegador.
-  - **Volumen real vía PipeWire (`wpctl`) + sincronización (`pactl subscribe`):** como los navegadores exponen el volumen MPRIS como solo lectura, la rueda del ratón, el deslizador y el botón de silencio controlan `@DEFAULT_AUDIO_SINK@` y se sincronizan en tiempo real con teclas multimedia y `omarchy.audio`.
-  - **Spotify Web API (opcional):** muestra además la playlist actual y el dispositivo remoto (móvil, altavoz, TV).
-- **Ecualizador configurable:**
-  - **Estilos:** *Barras* (4 barras clásicas), *Simétrico* (5 barras centradas estilo Dynamic Island), *Onda* (curva continua), *Puntos* (3 puntos pulsantes) o *Desactivado*.
-  - **Colores:** *Color del tema* (predeterminado), *Color de la portada*, *Color de la fuente* o *Personalizado*.
-  - **Reactivo al audio real (CAVA opcional):** si `cava` está instalado, un único proceso compartido lee las frecuencias reales de PipeWire mientras suena música; si no está instalado, usa una animación fluida sin dependencias extra.
-
-### 2. Reloj Mundial (`Mundo`)
-
-![Página de Reloj Mundial](docs/world.png)
-
-- Muestra múltiples ciudades y zonas horarias (`Nombre|Continente/Ciudad`, ej.: `Maceió|America/Maceio, London|Europe/London, Los Angeles|America/Los_Angeles`).
-- Indica la hora actual, el día relativo (*Hoy*, *Mañana*, *Ayer*) y la diferencia horaria (`local`, `+3h`, `-5h`) según el idioma de la isla.
-- **Visualización configurable:** *En la página inicial y en página propia*, *Solo en página propia*, *Solo en la página inicial* o *Desactivado*.
-
-### 3. Calendario Local, iCal (`.ics`) y Google Calendar (`Agenda`)
-
-![Página de Calendario y Agenda](docs/agenda.png)
-
-- **Calendario local sin cuenta:** cuadrícula mensual fija (6×7) con **números de semana ISO**, navegación entre meses, botón *Hoy*, barra de **progreso del año** y **progreso de vida** (con las mismas preferencias de `omarchy.clock`: inicio de semana, año de nacimiento y esperanza de vida).
-- **Enlace iCal (`.ics`) sin Google Cloud:** pega la URL secreta iCal de Google Calendar, Outlook, iCloud o Nextcloud en Ajustes — validada (`https://` / `webcal://`) y guardada en el llavero del sistema (`libsecret`), 100% solo lectura.
-- **Google Calendar (OAuth opcional):** soporte mantenido para credenciales de escritorio en `~/.config/linux-island/google_client_secret.json`.
-- **Avisos de reunión:** cuenta regresiva en la píldora con sonido opcional y botón **Unirse** para enlaces de Google Meet, Zoom o Teams.
-
-  ![Aviso de reunión](docs/meeting.png)
-
-### 4. Hidratación (`Agua`) y Notificaciones
-
-![Página de Hidratación](docs/water.png)
-
-- **Hidratación:** meta diaria en ml, tamaño del vaso, intervalo, horario activo, posponer, sonido y reinicio automático a medianoche.
-- **Notificaciones:** desactivadas por defecto en Omarchy para no duplicar `omarchy-notifications`; activables en Ajustes con cola, *No molestar*, modo privado (solo título) y lista de apps ignoradas.
-
-  ![Notificación en la píldora](docs/notification.png)
-
-### 5. Ajustes en vivo
-
-![Ventana de Ajustes](docs/settings.png)
-
-Todos los cambios se aplican y guardan automáticamente al instante (y se confirman al cerrar la ventana). Incluye el botón **Instalar cava** en **Apariencia → Ecualizador** para instalar la dependencia opcional vía `pkexec`.
-
----
-
-## 🖱️ Gestos y Controles
-
-| Acción | Resultado |
-|---|---|
-| Pasar el ratón por la píldora | abre el panel debajo de la barra |
-| Clic en la píldora de la barra | alterna abrir / cerrar |
-| Clic en **Fijar abierta** (Pin) | mantiene el panel abierto al apartar el ratón |
-| Clic en pestañas / deslizar | cambia entre *Inicio*, *Mundo*, *Agenda* y *Agua* |
-| Girar la rueda del ratón | ajusta el volumen (MPRIS o PipeWire) |
-| Clic con botón central | play / pausa |
-| Clic derecho | menú: Ajustes, abrir reproductor, Salir |
-
----
-
-## 🚀 Instalación en Omarchy (Arch Linux)
+Requiere Omarchy con soporte de plugins en `omarchy-shell`:
 
 ```bash
-sudo pacman -S python-gobject gtk3 gtk-layer-shell python-cairo
-git clone https://github.com/iurynathan/omarchy-island.git ~/projects/omarchy-island
-cd ~/projects/omarchy-island
-./install-omarchy.sh
-./run.sh &
+omarchy plugin add https://github.com/iurynathan/omarchy-island.git --enable
+omarchy plugin update iurynathan.island-settings
+omarchy plugin remove iurynathan.island-settings
 ```
 
-*(Opcional: para ecualizador reactivo al audio real, pulsa **Instalar cava** en Ajustes → Apariencia → Ecualizador, o ejecuta `sudo pacman -S cava`.)*
+Al abrir **Inicio** por primera vez, la propia isla te pregunta:
+- si deseas **sustituir los atajos globales** de Calendario (`Super+Ctrl+Alt+D`) y Reloj mundial (`Super+Ctrl+Alt+E`) en `~/.config/hypr/bindings.lua` para abrir Agenda y Mundo de la isla;
+- y, si los widgets estándar (`omarchy.clock`, `omarchy.weather`, `omarchy.elsewhen`) siguen activos junto a ella, ofrece **1 clic para centrar la isla y ocultarlos**.
 
-### Qué hace `./install-omarchy.sh`
-1. Instala el hook `theme-set` mediante `omarchy hook install theme-set`.
-2. Respalda y actualiza `~/.config/omarchy/shell.json` (mantiene `omarchy.indicators` en `centerBegin`, añade `omarchy.spacer` en `center` y elimina `omarchy.clock`, `omarchy.weather` y `omarchy.elsewhen`).
-3. Respalda y registra el autoarranque en `~/.config/hypr/autostart.lua`.
+Ambas opciones siguen disponibles y reversibles en **Preferencias → General → Integración con Omarchy** (desactivar los atajos restaura los paneles originales de Omarchy). Los datos quedan fuera del directorio del plugin.
 
-### Instalación manual (Ubuntu, Pop!_OS o Debian)
+Dependencias básicas: Quickshell y Omarchy.
+Los recursos usan `curl` (clima/iCal), `dbus` (`dbus-monitor`, avisos),
+`libsecret` (`secret-tool`, llavero para iCal), `pipewire-audio` (`pw-play`, sonidos),
+`libnotify` (`notify-send`, acciones de agua) y `sound-theme-freedesktop`.
+Audio y MPRIS usan Quickshell. El paquete Arch **`cava`** es opcional para
+el ecualizador reactivo.
+
+## Uso y preferencias
+
+- Clic o hover abre el panel según los ajustes. Clic derecho (o `Ctrl+,` con el panel abierto) abre preferencias;
+  `Esc` cierra el panel.
+- El panel se abre junto a la isla según su posición en la barra y se coordina con los paneles nativos de Omarchy. En las barras laterales, la isla muestra el reloj, la reproducción y los avisos en formato compacto. En Barra, usa Tab y Enter para seleccionar una pieza y las flechas del inspector para moverla.
+- Si hay varios reproductores disponibles, elige la fuente en Inicio. La elección se aplica a todos los monitores de la sesión y vuelve a Automático cuando se cierra el reproductor elegido.
+- Inicio muestra hora, pronóstico, próximo evento (**A continuación**), bloque de enfoque, reproductor, volumen y calendario. Mundo
+  muestra ciudades/husos con simulador de hora (**-12h a +12h**), diferencia relativa e indicador día/noche; Agenda usa iCal; Agua ofrece dosis rápidas y dos diseños.
+- Barra permite ordenar piezas, activarlas y configurar espaciado, fuente,
+  color y tamaño con límites, además de formatos propios de cada pieza.
+- En **Información → Inicio**, usa las flechas para ordenar los siete bloques y elige cuáles aparecen bajo la hora y la fecha. En **Información → Reloj**, busca una ciudad, comprueba su hora local y guárdala. Puedes renombrar o eliminar cada uno de los 12 relojes permitidos.
+- **Clima:** Inicio muestra la fuente y la hora de los datos, con actualización manual y un pronóstico de seis horas. En Información → Clima, busca por nombre de ciudad o usa la ubicación automática.
+- **Perfiles de diseño:** En Barra, guarda distintas versiones de la apariencia y el orden. Importa y exporta esas preferencias visuales en JSON.
+- **No molestar:** En Avisos, silencia la isla durante 30 minutos, una hora o hasta desactivarlo. Se sigue respetando No molestar de Omarchy. Activa Mostrar No molestar en Inicio para elegir la duración desde el panel y ver cuándo termina el plazo.
+- La vista previa muestra la pieza seleccionada incluso desactivada y ofrece
+  escenarios de música y avisos; también existe captura de la barra real.
+  La demostración no controla música, envía avisos ni registra agua.
+- Multimedia incluye portada redondeada, reproductores ignorados, previsualización
+  de canción y estilos del EQ. El volumen PipeWire sigue cambios externos.
+- Apariencia tiene selectores visuales de color. General configura animaciones,
+  hover, pestañas e idioma. Automático sigue Omarchy y usa inglés por defecto.
+- Avisos incluye pruebas inmediatas de notificación, agua, agenda y sonidos,
+  sin configurar datos ni esperar. Se respeta No molestar.
+- Avisos reúne notificaciones, no molestar, agua y agenda. Notificaciones
+  generales activadas por defecto; un `false` guardado se respeta. La vista de
+  canción puede continuar por separado. Durante no molestar requiere la excepción
+  explícita de Multimedia; sonidos y otros avisos permanecen silenciados.
+
+En Inicio, los días con eventos muestran los colores de sus calendarios. Selecciona un día para abrir sus eventos en Agenda. Tras reiniciar el shell, Inicio puede recuperar el último pronóstico si tiene menos de 24 horas. Muestra la fecha y la hora de los datos recuperados y omite las horas pasadas.
+
+![Preferencias](docs/settings.png)
+
+El calendario mensual queda fijo mientras se desplazan los eventos. Los días están marcados y cada evento muestra el nombre y el color de su calendario. Abre un evento para consultar su horario, descripción y enlace de reunión cuando exista.
+
+- **Próxima reunión y acciones rápidas en la barra:** Activa el aviso en Avisos → Agenda y ajusta la antelación. Cuando hay enlace de reunión, **Unirse** aparece directamente en la barra (y **Copiar enlace** junto a Unirse en Inicio y Agenda). Los recordatorios de agua también incluyen **+250 ml** directo en la barra. Se respetan el sonido y No molestar.
+- **Temporizador de enfoque y contexto inteligente:** Inicia bloques de enfoque (15m, 25m o 45m) desde Inicio o IPC, con cuenta atrás en la barra y pausa opcional de notificaciones/agua manteniendo avisos de reuniones. En Avisos → Notificaciones puedes activar el **Modo presentación automático** al compartir/grabar pantalla y **pausar sonidos y agua durante llamadas** con micrófono activo.
+- **Modo presentación:** Abre la isla y pulsa el ojo tachado junto a las pestañas (o activa la detección automática). La barra indica cuándo está activo. Pulsa de nuevo para desactivarlo. El modo oculta el contenido de la isla en todas las pantallas durante la sesión.
+- **Error al actualizar:** Abre el estado de Agenda para ver el motivo y la última actualización válida. Los eventos ya cargados siguen disponibles durante la sesión y los avisos quedan pausados para esa fuente.
+
+![Cuenta atrás para la próxima reunión](docs/meeting.png)
+![Modo presentación activo](docs/presentation.png)
+
+Añade hasta 10 calendarios en Avisos → Calendarios. Define nombre, color, cuenta opcional y recordatorios por fuente. Filtra por calendario y abre los eventos para consultar horarios y descripción. La lista abarca 7 días por defecto, ajustables de 1 a 30.
+
+Agenda acepta enlaces HTTPS/webcal iCal, guardados mediante `secret-tool` en el
+llavero, sin URL en JSON ni argumentos de procesos. Incluye actualización y
+recurrencias limitadas; las reglas no soportadas muestran resultado parcial.
+Necesita el llavero desbloqueado. **OAuth de Google y Spotify queda en backlog**,
+incluyendo playlists y dispositivos remotos. Los reproductores locales siguen
+funcionando mediante MPRIS, también Spotify.
+
+Configuración: `~/.config/linux-island/config.json`. Agua:
+`~/.local/state/linux-island/water.json`. Se respetan `XDG_CONFIG_HOME` y
+`XDG_STATE_HOME`. Se conservan nombres históricos para preservar datos; claves
+antiguas sin consumidor quedan inertes. No borres el llavero al actualizar.
+Restablecer todo requiere confirmación y no desconecta el llavero iCal.
 
 ```bash
-sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1
-git clone https://github.com/iurynathan/omarchy-island.git
-cd omarchy-island
-./run.sh
+omarchy-shell shell summon iurynathan.island-settings '{"page":"bar"}'
+omarchy-shell island toggle home   # home, world, agenda, water
+omarchy-shell island show agenda
+omarchy-shell island hide
+omarchy-shell island focus 25      # 0 o stopFocus lo detiene
+omarchy-shell island drink 250
+omarchy restart shell
 ```
 
----
+## Desarrollo y validación
 
-## ⚙️ Pestañas de Ajustes y CLI
+Runtime en `shell-plugin/`; sincronización local de desarrollo con `./scripts/dev-sync.sh`.
+Toda la suite de pruebas utiliza el runner nativo de Node.js (`node --test`, sin
+paquetes `npm` ni Python) y fixtures QML puras ejecutadas en Quickshell (`qs -p`):
 
-| Pestaña | Qué puedes configurar |
-|---|---|
-| **Apariencia** | temas predefinidos, **Seguir tema de Omarchy**, colores, redondeo, borde, **Ecualizador** (estilo, color, reactivo al audio e instalador de `cava`) |
-| **Reloj y clima** | 12h/24h, fecha en la píldora, **Reloj mundial** (modo y ciudades/zonas), ciudad del clima y °C / °F |
-| **Comportamiento** | hover, mostrar canción nueva, volumen con rueda, reproductores ignorados, distancia superior, **Ajustar espaciador**, idioma y autoarranque |
-| **Notificaciones** | activar/desactivar en píldora, no molestar, duración, ocultar texto, apps ignoradas |
-| **Agua** | meta diaria, tamaño del vaso, intervalo, horario, posponer, sonido y notificación del sistema |
-| **Agenda** | **Calendario local** (inicio de semana, año de nacimiento, esperanza de vida), **Enlace iCal (.ics)**, Cuenta Google OAuth, días adelante y avisos |
-| **Spotify** | conectar cuenta para mostrar playlist y dispositivo |
+```bash
+node --test                         # ejecuta toda la suite (unitarios, contratos estáticos y runtime QML)
+node --test tests/unit/*.test.js    # modelos JS, manifiestos, i18n, contratos QML y dev-sync (~0.4s)
+node --test tests/runtime/*.test.js # pruebas QML aisladas en Quickshell con mocks de red/llavero/audio
+```
 
-### Opciones CLI
+Las pruebas QML requieren Omarchy/Wayland y usan directorios temporales aislados
+con simulación de red, llavero, audio y Hyprland. Haz backup antes de pruebas
+manuales que escriban configuración y restáuralo al terminar. Revisa capturas
+con `grim`; prueba arrastrar manualmente. Decisiones y pruebas pendientes en
+[el plan](docs/PLANO-PAINEL-CONFIGURACOES.md) (portugués).
 
-- `./run.sh --settings` (`-s`): abre la ventana de ajustes.
-- `./run.sh --page <home|world|agenda|water>`: abre y fija una página específica (ideal para atajos en Hyprland).
-- `./run.sh --reload-theme`: sincroniza el tema de Omarchy al instante.
-- `./run.sh --restart` (`-r`): reinicia la isla (útil tras cambiar el idioma).
-- `./run.sh --city "Ciudad"` / `./run.sh --margin PX`: valores temporales para la ejecución actual.
-
----
-
-## 🔒 Privacidad y Licencia
-
-- **Todo local:** hidratación, calendario local y ajustes permanecen en `~/.config/linux-island/` y `~/.local/state/linux-island/`.
-- **Secretos protegidos:** la URL `.ics` y los tokens de Google/Spotify se guardan en el **llavero del sistema** (`libsecret`, respaldo `0600`), nunca en texto plano en `config.json`.
-- **Solo lectura:** las integraciones de agenda (iCal / Google) y Spotify no modifican datos de tu cuenta.
-- **Licencia:** [MIT](LICENSE) — basado en el trabajo original de Murilo Azarias (`mrlazarias/linux-island`).
+Licencia MIT: [LICENSE](LICENSE).
