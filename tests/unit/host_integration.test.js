@@ -25,14 +25,6 @@ describe('HostIntegrationModel Hyprland bindings.lua management and bar status',
 
     assert.equal(m.updateBindingsLua('', true).includes('atoll toggle agenda'), true);
 
-    // Shortcuts written before the rename are detected and replaced in place.
-    const legacy = base + '-- omarchy-island: replace stock Calendar and World clock bar shortcuts.\n'
-      + 'o.rebind("SUPER + CTRL + ALT + D", "Calendar", "omarchy-shell island toggle agenda")\n'
-      + 'o.rebind("SUPER + CTRL + ALT + E", "World clock", "omarchy-shell island toggle world")\n';
-    assert.equal(m.hasLegacyShortcuts(legacy), true);
-    assert.equal(m.hasLegacyShortcuts(enabled), false);
-    assert.equal(m.updateBindingsLua(legacy, true), enabled);
-    assert.equal(m.updateBindingsLua(legacy, false), base);
     assert.equal(m.updateBindingsLua(m.updateBindingsLua('', true), false), '');
   });
 

@@ -11,7 +11,7 @@ Item {
   readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")
   readonly property string omarchyRoot: Quickshell.env("OMARCHY_PATH") || "/usr/share/omarchy"
   readonly property string bindingsPath: configHome + "/hypr/bindings.lua"
-  readonly property string backupDir: stateHome + "/linux-island/backups"
+  readonly property string backupDir: stateHome + "/atoll/backups"
   readonly property string backupPath: backupDir + "/bindings.lua.bak"
   readonly property string userShellPath: configHome + "/omarchy/shell.json"
   readonly property string defaultShellPath: omarchyRoot + "/config/omarchy/shell.json"
@@ -178,8 +178,6 @@ Item {
       root.bindingsRaw = text()
       root.bindingsMissing = false
       root.bindingsUnreadable = false
-      // Shortcuts saved before the rename point at the old IPC target: rewrite them.
-      if (Model.hasLegacyShortcuts(root.bindingsRaw)) Qt.callLater(function() { if (!root.busy) root.setShortcutsEnabled(true) })
     }
     onLoadFailed: function(err) {
       if (err === FileViewError.FileNotFound) {

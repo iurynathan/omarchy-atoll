@@ -18,7 +18,7 @@ describe('Pill, meeting countdown, media state, and productivity UX runtime (Qui
       expectMarker: 'ISLAND_MEETING_OK',
       timeoutMs: 12000,
       files: {
-        'config/linux-island/config.json': {
+        'config/atoll/config.json': {
           city: 'Example',
           hover_expand: false,
           language: 'en',
@@ -33,7 +33,7 @@ describe('Pill, meeting countdown, media state, and productivity UX runtime (Qui
       expectMarker: 'ISLAND_PRODUCTIVITY_OK',
       timeoutMs: 14000,
       files: {
-        'config/linux-island/config.json': {
+        'config/atoll/config.json': {
           agenda_enabled: true,
           water_enabled: false,
           notif_enabled: false,

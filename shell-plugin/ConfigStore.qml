@@ -6,7 +6,7 @@ import Quickshell.Io
 Item {
   id: root
 
-  readonly property string directory: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/linux-island"
+  readonly property string directory: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/atoll"
   readonly property string path: directory + "/config.json"
   property var data: ({})
   property bool loaded: false

@@ -192,7 +192,7 @@ describe('ServiceModel URL normalization, notifications, EQ levels, and hydratio
     assert.equal(service.icalUrl('https://example.invalid/a\nBAD'), null);
 
     assert.equal(service.notification('Spotify', 'track', 'body', 'Spotify', true), null);
-    assert.equal(service.notification('linux-island', 'own', 'body', '', true), null);
+    assert.equal(service.notification('Atoll', 'own', 'body', '', true), null);
     assert.equal(service.notification('App', '<b>Hello</b>', '<img src="https://example.invalid">world', '', true).title, 'Hello');
     assert.equal(service.notification('App', 'Hi', 'private', '', false).body, '');
 

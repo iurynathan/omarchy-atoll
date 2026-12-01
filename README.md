@@ -32,15 +32,6 @@ omarchy plugin update iurynathan.atoll
 omarchy plugin remove iurynathan.atoll
 ```
 
-Quem instalou a versão anterior, chamada Omarchy Island (`iurynathan.island-settings`),
-troca pela nova com os comandos abaixo. As preferências, a água e os calendários
-são mantidos, e os atalhos do Omarchy são atualizados sozinhos.
-
-```bash
-omarchy plugin remove iurynathan.island-settings
-omarchy plugin add https://github.com/iurynathan/omarchy-atoll.git --enable
-```
-
 Na primeira abertura, o Início oferece duas integrações, ambas reversíveis em
 **Configurações → Geral → Integração com o Omarchy**:
 
@@ -147,13 +138,12 @@ sistema e são passados ao `curl` pela entrada padrão, nunca como argumento.
 
 | Arquivo | Conteúdo |
 |---|---|
-| `~/.config/linux-island/config.json` | preferências |
-| `~/.local/state/linux-island/water.json` | consumo de água do dia |
-| `~/.cache/linux-island/` | última previsão e localização |
+| `~/.config/atoll/config.json` | preferências |
+| `~/.local/state/atoll/water.json` | consumo de água do dia |
+| `~/.cache/atoll/` | última previsão e localização |
 | chaveiro do sistema | links iCal |
 
-`XDG_CONFIG_HOME`, `XDG_STATE_HOME` e `XDG_CACHE_HOME` são respeitados. O nome
-`linux-island` vem do projeto original e foi mantido para preservar os dados.
+`XDG_CONFIG_HOME`, `XDG_STATE_HOME` e `XDG_CACHE_HOME` são respeitados.
 
 ## Desenvolvimento
 
@@ -173,7 +163,6 @@ node --test --test-concurrency=1 tests/runtime/  # componentes QML no Quickshell
 Os testes de runtime precisam de uma sessão Wayland do Omarchy e rodam em
 diretórios temporários, sem tocar nos seus dados.
 
-## Créditos e licença
+## Licença
 
-Começou como o [linux-island](https://github.com/mrlazarias/linux-island), de
-Murilo Azarias. Licença MIT: [LICENSE](LICENSE).
+MIT: [LICENSE](LICENSE).
