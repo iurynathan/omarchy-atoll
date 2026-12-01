@@ -5,7 +5,7 @@
   "version": "1.1.0",
   "author": "iurynathan",
   "license": "MIT",
-  "description": "A dynamic island for the Omarchy bar: clock, weather, media, meeting countdown, focus and water reminders.",
+  "description": "A dynamic island for the Omarchy bar. The pill shows time, weather, the current track and alerts; click it for a panel with Home, World clocks, Agenda and Water. Agenda: up to 10 private iCal calendars (Google, Outlook, iCloud) kept in the system keyring, a meeting countdown and one-click Join that opens Google links in the right account. Also: focus timer, Do not disturb, water reminders and a cava equalizer. English, Portuguese and Spanish.",
   "kinds": [
     "overlay",
     "bar-widget",
