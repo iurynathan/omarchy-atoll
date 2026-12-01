@@ -2,167 +2,169 @@
 
 [![CI](https://github.com/iurynathan/omarchy-atoll/actions/workflows/ci.yml/badge.svg)](https://github.com/iurynathan/omarchy-atoll/actions/workflows/ci.yml) [![CodeQL](https://github.com/iurynathan/omarchy-atoll/actions/workflows/codeql.yml/badge.svg)](https://github.com/iurynathan/omarchy-atoll/actions/workflows/codeql.yml)
 
-[English](README.en.md) · [Español](README.es.md)
+[Português](README.pt-BR.md) · [Español](README.es.md)
 
-O Atoll é uma ilha dinâmica para a barra do [Omarchy](https://omarchy.org). A pílula mostra
-hora, clima, música e avisos; ao abrir, vira um painel com Início, Mundo, Agenda
-e Água. É um plugin nativo do `omarchy-shell` em QML: reinicia junto com o shell,
-segue o tema ativo e não roda nenhum processo à parte.
+Atoll is a dynamic island for the [Omarchy](https://omarchy.org) bar. The pill shows the
+time, weather, music and alerts; open it and it becomes a panel with Home, World,
+Agenda and Water. It is a native `omarchy-shell` plugin written in QML: it
+restarts with the shell, follows the active theme and runs no separate process.
 
-![Pílula na barra](docs/compact.png)
+![Bar pill](docs/compact.png)
 
 <p>
-  <img src="docs/expanded.png" alt="Início" width="32%">
+  <img src="docs/expanded.png" alt="Home" width="32%">
   <img src="docs/agenda.png" alt="Agenda" width="32%">
-  <img src="docs/world.png" alt="Mundo" width="32%">
+  <img src="docs/world.png" alt="World" width="32%">
 </p>
 
-## Instalar
+The interface is available in English, Portuguese and Spanish; the screenshots show Portuguese.
 
-Requer Omarchy com `omarchy-shell` e suporte a plugins.
+## Install
+
+Requires Omarchy with `omarchy-shell` and plugin support.
 
 ```bash
 omarchy plugin add https://github.com/iurynathan/omarchy-atoll.git --enable
 ```
 
-Para atualizar ou remover:
+To update or remove:
 
 ```bash
 omarchy plugin update iurynathan.atoll
 omarchy plugin remove iurynathan.atoll
 ```
 
-Na primeira abertura, o Início oferece duas integrações, ambas reversíveis em
-**Configurações → Geral → Integração com o Omarchy**:
+The first time you open Home, it offers two integrations. Both can be undone in
+**Settings → General → Omarchy integration**:
 
-- trocar os atalhos de Calendário (`Super+Ctrl+Alt+D`) e Relógio mundial
-  (`Super+Ctrl+Alt+E`) para abrirem a Agenda e o Mundo da ilha;
-- centralizar a ilha e ocultar os widgets padrão de relógio, clima e fuso.
+- point the Calendar (`Super+Ctrl+Alt+D`) and World clock (`Super+Ctrl+Alt+E`)
+  shortcuts at the island's Agenda and World;
+- center the island and hide the stock clock, weather and time zone widgets.
 
-Usa `curl` (clima e iCal), `libsecret` (chaveiro), `pipewire-audio` (sons) e
-`libnotify` (notificações da água). Opcionais: `cava` para o equalizador reativo
-e `sound-theme-freedesktop` para os sons de aviso.
+It uses `curl` (weather and iCal), `libsecret` (keyring), `pipewire-audio`
+(sounds) and `libnotify` (water notifications). Optional: `cava` for the reactive
+equalizer and `sound-theme-freedesktop` for alert sounds.
 
-## O que a ilha faz
+## What the island does
 
-**Pílula.** Mostra as peças que você escolher: hora, data, clima, capa, faixa,
-controles, equalizador, volume. Avisos aparecem nela em três níveis: calma
-(música, foco), atenção (reunião em até 5 minutos, lembrete de água) e agora
-(reunião em andamento). Quando a reunião tem link, o botão **Entrar** fica na
-própria pílula; no lembrete de água, um botão registra um copo sem abrir nada.
+**Pill.** Shows the pieces you pick: time, date, weather, cover, track, controls,
+equalizer, volume. Alerts appear in it at three levels: calm (music, focus),
+attention (a meeting within 5 minutes, a water reminder) and now (a meeting in
+progress). When the meeting has a link, **Join** sits right in the pill; on a
+water reminder, one button logs a glass without opening anything.
 
-![Contagem para a próxima reunião](docs/meeting.png)
+![Countdown to the next meeting](docs/meeting.png)
 
-**Início.** O que importa agora vem primeiro: uma reunião em até 30 minutos ou
-um bloco de foco ativo sobem para o topo com destaque. Abaixo ficam clima,
-música, Não perturbe e a semana atual com os dias que têm eventos.
+**Home.** What matters now comes first: a meeting within 30 minutes or an active
+focus block moves to the top and stands out. Below are weather, music, Do not
+disturb and the current week with the days that have events.
 
-**Mundo.** Até 12 cidades, com a diferença de horário e um controle para simular
-outro horário (de −12 h a +12 h).
+**World.** Up to 12 cities, with the time difference and a slider to try another
+time (−12 h to +12 h).
 
-**Agenda.** Até 10 calendários iCal (Google, Outlook, iCloud). O link fica no
-chaveiro do sistema, nunca no arquivo de configuração. Mostra o mês, os próximos
-eventos, filtro por calendário, detalhes do evento e o link da reunião.
+**Agenda.** Up to 10 iCal calendars (Google, Outlook, iCloud). The link lives in
+the system keyring, never in the config file. Shows the month, upcoming events,
+a calendar filter, event details and the meeting link.
 
-**Água.** Meta diária, doses rápidas, desfazer a última dose e lembretes dentro
-de um horário.
+**Water.** Daily goal, quick doses, undo of the last dose and reminders within a
+time window.
 
 <p>
-  <img src="docs/water.png" alt="Água" width="49%">
-  <img src="docs/presentation.png" alt="Modo apresentação" width="49%">
+  <img src="docs/water.png" alt="Water" width="49%">
+  <img src="docs/presentation.png" alt="Presentation mode" width="49%">
 </p>
 
-**Modo apresentação.** O botão de olho cortado no painel esconde eventos,
-notificações e música da ilha em todos os monitores. Pode ligar sozinho ao
-compartilhar ou gravar a tela (Avisos → Notificações).
+**Presentation mode.** The crossed-out eye button in the panel hides the island's
+events, notifications and music on every monitor. It can turn on by itself while
+you share or record the screen (Alerts → Notifications).
 
-## Configurações
+## Settings
 
-Clique com o botão direito na pílula, use a engrenagem do painel ou `Ctrl+,`.
+Right-click the pill, use the panel's gear or press `Ctrl+,`.
 
-![Configurações](docs/settings.png)
+![Settings](docs/settings.png)
 
-| Aba | O que tem |
+| Tab | What it holds |
 |---|---|
-| Barra | ordem das peças, opções de cada peça, perfis de layout, prévia ao vivo |
-| Mídia | estilo do equalizador, capa, players ignorados, prévia de faixa |
-| Aparência | cores, fonte e tamanho |
-| Informações | relógio, cidades, clima, calendário e a ordem dos blocos do Início |
-| Avisos | calendários, notificações, Não perturbe, água e agenda, com botões de teste |
-| Geral | abertura, hover, abas, integração com o Omarchy, idioma e restaurar padrões |
+| Bar | piece order, per-piece options, layout profiles, live preview |
+| Media | equalizer style, cover, ignored players, track preview |
+| Appearance | colors, font and size |
+| Information | clock, cities, weather, calendar and the order of Home blocks |
+| Alerts | calendars, notifications, Do not disturb, water and agenda, with test buttons |
+| General | opening, hover, tabs, Omarchy integration, language and restore defaults |
 
-Ações que apagam algo (restaurar layout, peça, cidade, água de hoje, tudo) pedem
-um segundo clique.
+Actions that erase something (reset layout, piece, city, today's water,
+everything) ask for a second click.
 
-## Mouse e teclado
+## Mouse and keyboard
 
-| Onde | Ação |
+| Where | Action |
 |---|---|
-| Pílula | clique abre o painel · botão do meio toca/pausa · roda ajusta o volume · direito abre as Configurações |
-| Painel | `1`–`4` ou `←`/`→` trocam de aba · `Ctrl+,` abre as Configurações · `Esc` fecha |
-| Configurações | `1`–`6` trocam de aba · `PgUp`/`PgDn` rolam · `Esc` fecha |
+| Pill | click opens the panel · middle button plays/pauses · wheel sets the volume · right-click opens Settings |
+| Panel | `1`–`4` or `←`/`→` switch tabs · `Ctrl+,` opens Settings · `Esc` closes |
+| Settings | `1`–`6` switch tabs · `PgUp`/`PgDn` scroll · `Esc` closes |
 
-Aberto por hover, o painel não toma o teclado de quem está digitando; um clique
-dentro dele passa o teclado para o painel.
+When hover opens the panel, it does not take the keyboard from whoever is typing;
+a click inside it hands the keyboard to the panel.
 
-Pela linha de comando:
+From the command line:
 
 ```bash
 omarchy-shell atoll show agenda     # home, world, agenda, water
 omarchy-shell atoll toggle home
 omarchy-shell atoll hide
 omarchy-shell atoll settings alerts # bar, media, look, information, alerts, general
-omarchy-shell atoll focus 25        # 0 encerra
+omarchy-shell atoll focus 25        # 0 stops it
 omarchy-shell atoll drink 250
 ```
 
-## Segurança
+## Security
 
-Cada push e PR passa pelo [CI](https://github.com/iurynathan/omarchy-atoll/actions/workflows/ci.yml):
+Every push and PR goes through [CI](https://github.com/iurynathan/omarchy-atoll/actions/workflows/ci.yml):
 
-- o validador oficial do Omarchy (`omarchy plugin validate`), o mesmo que roda no `omarchy plugin add`;
-- testes de unidade e de contrato, incluindo um contrato de segurança;
-- busca de segredos em todo o histórico (Gitleaks), análise do código e dos workflows (CodeQL e zizmor) e ShellCheck.
+- Omarchy's official validator (`omarchy plugin validate`), the same one `omarchy plugin add` runs;
+- unit and contract tests, including a security contract;
+- a secret scan of the whole history (Gitleaks), code and workflow analysis (CodeQL and zizmor) and ShellCheck.
 
-O contrato de segurança ([tests/unit/security_contracts.test.js](tests/unit/security_contracts.test.js)) falha o CI se o plugin:
+The security contract ([tests/unit/security_contracts.test.js](tests/unit/security_contracts.test.js)) fails CI if the plugin:
 
-- executar um programa fora da lista conhecida, ou executar qualquer coisa por meio de um shell;
-- acessar um endereço que não seja `api.open-meteo.com`, `geocoding-api.open-meteo.com` ou `ipwho.is`, ou usar HTTP sem TLS;
-- abrir um link sem passar pelo filtro que só aceita `https://`;
-- incluir symlinks, binários ou arquivos executáveis.
+- runs a program outside the known list, or runs anything through a shell;
+- reaches any address other than `api.open-meteo.com`, `geocoding-api.open-meteo.com` or `ipwho.is`, or uses HTTP without TLS;
+- opens a link without the filter that only accepts `https://`;
+- ships symlinks, binaries or executable files.
 
-O plugin não tem dependências de terceiros. Os links iCal ficam no chaveiro do
-sistema e são passados ao `curl` pela entrada padrão, nunca como argumento.
+The plugin has no third-party dependencies. iCal links stay in the system
+keyring and reach `curl` through standard input, never as an argument.
 
-## Dados
+## Data
 
-| Arquivo | Conteúdo |
+| File | Contents |
 |---|---|
-| `~/.config/atoll/config.json` | preferências |
-| `~/.local/state/atoll/water.json` | consumo de água do dia |
-| `~/.cache/atoll/` | última previsão e localização |
-| chaveiro do sistema | links iCal |
+| `~/.config/atoll/config.json` | preferences |
+| `~/.local/state/atoll/water.json` | today's water intake |
+| `~/.cache/atoll/` | last forecast and location |
+| system keyring | iCal links |
 
-`XDG_CONFIG_HOME`, `XDG_STATE_HOME` e `XDG_CACHE_HOME` são respeitados.
+`XDG_CONFIG_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` are respected.
 
-## Desenvolvimento
+## Development
 
-O código fica em `shell-plugin/`. Para testar uma alteração no seu desktop:
+The code lives in `shell-plugin/`. To try a change on your desktop:
 
 ```bash
 ./scripts/dev-sync.sh
 ```
 
-Os testes usam só o runner do Node.js e o Quickshell, sem dependências `npm`:
+Tests use only the Node.js runner and Quickshell, with no `npm` dependencies:
 
 ```bash
-node --test tests/unit/*.test.js                 # modelos, contratos e i18n
-node --test --test-concurrency=1 tests/runtime/  # componentes QML no Quickshell
+node --test tests/unit/*.test.js                 # models, contracts and i18n
+node --test --test-concurrency=1 tests/runtime/  # QML components in Quickshell
 ```
 
-Os testes de runtime precisam de uma sessão Wayland do Omarchy e rodam em
-diretórios temporários, sem tocar nos seus dados.
+Runtime tests need an Omarchy Wayland session and run in temporary directories,
+without touching your data.
 
-## Licença
+## License
 
 MIT: [LICENSE](LICENSE).

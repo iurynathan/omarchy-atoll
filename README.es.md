@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/iurynathan/omarchy-atoll/actions/workflows/ci.yml/badge.svg)](https://github.com/iurynathan/omarchy-atoll/actions/workflows/ci.yml) [![CodeQL](https://github.com/iurynathan/omarchy-atoll/actions/workflows/codeql.yml/badge.svg)](https://github.com/iurynathan/omarchy-atoll/actions/workflows/codeql.yml)
 
-[Português](README.md) · [English](README.en.md)
+[Português](README.pt-BR.md) · [English](README.md)
 
 Atoll es una isla dinámica para la barra de [Omarchy](https://omarchy.org). La píldora
 muestra la hora, el clima, la música y los avisos; al abrirla se convierte en un
