@@ -52,13 +52,13 @@ function list(source) {
 }
 
 function serialize(item) {
-  return JSON.stringify({kind:"omarchy-island-layout", version:version, profile:item},null,2)+"\n"
+  return JSON.stringify({kind:"atoll-layout", version:version, profile:item},null,2)+"\n"
 }
 
 function parse(text) {
   if (typeof text !== "string" || text.length>65536) return null
   try {
     var file=JSON.parse(text)
-    return file && file.kind==="omarchy-island-layout" && file.version===version ? profile(file.profile) : null
+    return file && (file.kind==="atoll-layout"||file.kind==="omarchy-island-layout") && file.version===version ? profile(file.profile) : null
   } catch (error) { return null }
 }

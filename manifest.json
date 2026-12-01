@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "iurynathan.island-settings",
-  "name": "Omarchy Island",
+  "id": "iurynathan.atoll",
+  "name": "Atoll",
   "version": "0.1.0",
   "author": "iurynathan",
   "license": "MIT",
-  "description": "Native island pill, expanded panel, settings and reminder services for Omarchy.",
+  "description": "A dynamic island for the Omarchy bar: clock, weather, media, meeting countdown, focus and water reminders.",
   "kinds": [
     "overlay",
     "bar-widget",
@@ -18,8 +18,8 @@
     "service": "shell-plugin/Services.qml"
   },
   "barWidget": {
-    "displayName": "Island",
-    "description": "Native island pill: clock, weather and media",
+    "displayName": "Atoll",
+    "description": "Dynamic island pill: clock, weather, media and alerts",
     "category": "Time",
     "allowMultiple": false,
     "defaultSection": "center"

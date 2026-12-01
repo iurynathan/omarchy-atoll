@@ -7,7 +7,7 @@ function text(value, limit) {
 }
 function notification(app, summary, body, ignore, showBody) {
   app=text(app,160)
-  if(app.toLowerCase()==="linux-island" || String(ignore||"").slice(0,500).split(",").some(function(v){return v.trim() && v.trim().toLowerCase()===app.toLowerCase()}))return null
+  if(app.toLowerCase()==="atoll" || app.toLowerCase()==="linux-island" || String(ignore||"").slice(0,500).split(",").some(function(v){return v.trim() && v.trim().toLowerCase()===app.toLowerCase()}))return null
   summary=text(summary,500);body=showBody?text(body,1500):""
   if(!summary&&!body)return null
   return {kind:"notification",title:summary||body,body:summary?body:"",app:app}

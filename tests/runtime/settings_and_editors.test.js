@@ -44,7 +44,7 @@ describe('Settings editors, previews, weather cache, and Omarchy host integratio
       timeoutMs: 12000,
       files: {
         'invalid.json': {
-          kind: 'omarchy-island-layout',
+          kind: 'atoll-layout',
           version: 2,
           profile: { name: 'Invalid' },
         },
@@ -53,7 +53,7 @@ describe('Settings editors, previews, weather cache, and Omarchy host integratio
         const raw = sandbox.readFile('layout.json');
         assert.equal(/PRIVATE|Personal place|notif_dnd/.test(raw), false, 'Exported profile leaked private preferences');
         const parsed = JSON.parse(raw);
-        assert.equal(parsed.kind, 'omarchy-island-layout');
+        assert.equal(parsed.kind, 'atoll-layout');
         assert.equal(parsed.version, 1);
         assert.equal(parsed.profile.settings.bar_spacing, 12);
         for (const forbidden of ['city', 'agenda_sources', 'notif_dnd']) {
@@ -107,7 +107,7 @@ describe('Settings editors, previews, weather cache, and Omarchy host integratio
           bar: {
             layout: {
               center: [{ id: 'omarchy.clock' }],
-              centerEnd: [{ id: 'omarchy.weather' }, { id: 'iurynathan.island-settings' }],
+              centerEnd: [{ id: 'omarchy.weather' }, { id: 'iurynathan.atoll' }],
             },
           },
         },
@@ -126,8 +126,8 @@ printf 'hyprctl %s\\n' "$*" >> "$ISLAND_TEST_DIR/commands"
 `,
         omarchy: `#!/usr/bin/env bash
 printf 'omarchy %s\\n' "$*" >> "$ISLAND_TEST_DIR/commands"
-if [[ "$*" == *"bar move iurynathan.island-settings"* ]]; then
-  printf '%s\\n' '{"bar":{"layout":{"center":[{"id":"iurynathan.island-settings"}],"centerEnd":[{"id":"omarchy.system-update"}]}}}' > "$XDG_CONFIG_HOME/omarchy/shell.json"
+if [[ "$*" == *"bar move iurynathan.atoll"* ]]; then
+  printf '%s\\n' '{"bar":{"layout":{"center":[{"id":"iurynathan.atoll"}],"centerEnd":[{"id":"omarchy.system-update"}]}}}' > "$XDG_CONFIG_HOME/omarchy/shell.json"
 fi
 `,
       },
@@ -137,7 +137,7 @@ fi
         const commands = sandbox.readFile('commands');
         assert.match(commands, /hyprctl reload/);
         assert.match(commands, /hyprctl configerrors/);
-        assert.match(commands, /omarchy bar move iurynathan\.island-settings --section center --index 0/);
+        assert.match(commands, /omarchy bar move iurynathan\.atoll --section center --index 0/);
       },
     });
   });
@@ -154,7 +154,7 @@ fi
           bar: {
             layout: {
               center: [{ id: 'omarchy.clock' }],
-              centerEnd: [{ id: 'omarchy.weather' }, { id: 'iurynathan.island-settings' }],
+              centerEnd: [{ id: 'omarchy.weather' }, { id: 'iurynathan.atoll' }],
             },
           },
         },

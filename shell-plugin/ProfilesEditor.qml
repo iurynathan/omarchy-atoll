@@ -167,7 +167,7 @@ ColumnLayout {
         objectName: "islandProfileFile"
         Layout.fillWidth: true
         maximumLength: 4096
-        text: Quickshell.env("HOME")+"/omarchy-island-layout.json"
+        text: Quickshell.env("HOME")+"/atoll-layout.json"
         Accessible.name: root.strings.t("profiles.path")
       }
       Button {

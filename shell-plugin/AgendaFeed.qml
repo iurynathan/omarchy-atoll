@@ -49,7 +49,7 @@ Item {
   if(!url){status="invalid-url";return false}
   if(busy||!initialized)return false
   pendingSecret=url;secretAction="store"
-  secretWrite.command=["secret-tool","store","--label=linux-island: Agenda iCal","xdg:schema","io.github.mrlazarias.LinuxIsland","key",root.sourceId]
+  secretWrite.command=["secret-tool","store","--label=Atoll: Agenda iCal","xdg:schema","io.github.mrlazarias.LinuxIsland","key",root.sourceId]
   secretWrite.stdinEnabled=true;secretWrite.running=true;return true
  }
  function disconnectCalendar(){

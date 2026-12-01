@@ -1,10 +1,14 @@
 .pragma library
 
-var HEADER_COMMENT = "-- omarchy-island: replace stock Calendar and World clock bar shortcuts."
-var AGENDA_CMD = "omarchy-shell island toggle agenda"
-var WORLD_CMD = "omarchy-shell island toggle world"
-var AGENDA_LINE = 'o.rebind("SUPER + CTRL + ALT + D", "Calendar", "omarchy-shell island toggle agenda")'
-var WORLD_LINE = 'o.rebind("SUPER + CTRL + ALT + E", "World clock", "omarchy-shell island toggle world")'
+var HEADER_COMMENT = "-- atoll: replace stock Calendar and World clock bar shortcuts."
+var AGENDA_CMD = "omarchy-shell atoll toggle agenda"
+var WORLD_CMD = "omarchy-shell atoll toggle world"
+var AGENDA_LINE = 'o.rebind("SUPER + CTRL + ALT + D", "Calendar", "omarchy-shell atoll toggle agenda")'
+var WORLD_LINE = 'o.rebind("SUPER + CTRL + ALT + E", "World clock", "omarchy-shell atoll toggle world")'
+// Block written before the rename to Atoll; recognized so it can be replaced.
+var LEGACY_HEADER_COMMENT = "-- omarchy-island: replace stock Calendar and World clock bar shortcuts."
+var LEGACY_AGENDA_CMD = "omarchy-shell island toggle agenda"
+var LEGACY_WORLD_CMD = "omarchy-shell island toggle world"
 var STOCK_DUPLICATES = ["omarchy.clock", "omarchy.weather", "omarchy.elsewhen"]
 
 function isActiveShortcutLine(line, cmd) {
@@ -20,13 +24,17 @@ function hasIslandShortcuts(raw) {
   return hasAgenda && hasWorld
 }
 
+// Old shortcuts call the IPC target that no longer exists; they are rewritten once.
+function hasLegacyShortcuts(raw) {
+  return String(raw || "").split(/\r?\n/).some(line =>
+    isActiveShortcutLine(line, LEGACY_AGENDA_CMD) || isActiveShortcutLine(line, LEGACY_WORLD_CMD))
+}
+
 function isManagedLine(line) {
   const trimmed = String(line || "").trim()
-  if (trimmed === HEADER_COMMENT) return true
-  if (!trimmed.startsWith("--") && (trimmed.indexOf(AGENDA_CMD) >= 0 || trimmed.indexOf(WORLD_CMD) >= 0)) {
-    return true
-  }
-  return false
+  if (trimmed === HEADER_COMMENT || trimmed === LEGACY_HEADER_COMMENT) return true
+  if (trimmed.startsWith("--")) return false
+  return [AGENDA_CMD, WORLD_CMD, LEGACY_AGENDA_CMD, LEGACY_WORLD_CMD].some(cmd => trimmed.indexOf(cmd) >= 0)
 }
 
 function updateBindingsLua(raw, enable) {
@@ -65,7 +73,7 @@ function sectionIds(layout, section) {
 }
 
 function barStatus(userShellRaw, defaultShellRaw, pluginId) {
-  const targetPlugin = String(pluginId || "iurynathan.island-settings")
+  const targetPlugin = String(pluginId || "iurynathan.atoll")
   const layout = parseLayout(userShellRaw) || parseLayout(defaultShellRaw)
   if (!layout) {
     return { hasDuplicates: false, islandInCenter: false, canCenterCleanly: false }

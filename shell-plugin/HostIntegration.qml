@@ -31,7 +31,7 @@ Item {
   property string savePhase: ""
 
   readonly property bool shortcutsEnabled: Model.hasIslandShortcuts(bindingsRaw)
-  readonly property var barState: Model.barStatus(userShellRaw, defaultShellRaw, "iurynathan.island-settings")
+  readonly property var barState: Model.barStatus(userShellRaw, defaultShellRaw, "iurynathan.atoll")
   readonly property bool hasDuplicateStockWidgets: barState.hasDuplicates
   readonly property bool islandCenteredAlone: barState.islandInCenter && !barState.hasDuplicates
   readonly property bool canCenterCleanly: barState.canCenterCleanly
@@ -137,7 +137,7 @@ Item {
       ["omarchy", "plugin", "disable", "omarchy.clock"],
       ["omarchy", "plugin", "disable", "omarchy.weather"],
       ["omarchy", "plugin", "disable", "omarchy.elsewhen"],
-      ["omarchy", "bar", "move", "iurynathan.island-settings", "--section", "center", "--index", "0"]
+      ["omarchy", "bar", "move", "iurynathan.atoll", "--section", "center", "--index", "0"]
     ]
     function nextStep() {
       if (step >= commands.length) {
@@ -178,6 +178,8 @@ Item {
       root.bindingsRaw = text()
       root.bindingsMissing = false
       root.bindingsUnreadable = false
+      // Shortcuts saved before the rename point at the old IPC target: rewrite them.
+      if (Model.hasLegacyShortcuts(root.bindingsRaw)) Qt.callLater(function() { if (!root.busy) root.setShortcutsEnabled(true) })
     }
     onLoadFailed: function(err) {
       if (err === FileViewError.FileNotFound) {

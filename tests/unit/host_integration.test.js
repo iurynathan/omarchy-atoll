@@ -10,7 +10,7 @@ describe('HostIntegrationModel Hyprland bindings.lua management and bar status',
   it('detects active shortcuts, ignores Lua comments, and roundtrips managed block cleanly', () => {
     assert.equal(m.hasIslandShortcuts(''), false);
     assert.equal(
-      m.hasIslandShortcuts('-- o.rebind("SUPER + CTRL + ALT + D", "Calendar", "omarchy-shell island toggle agenda")\n'),
+      m.hasIslandShortcuts('-- o.rebind("SUPER + CTRL + ALT + D", "Calendar", "omarchy-shell atoll toggle agenda")\n'),
       false
     );
 
@@ -23,7 +23,16 @@ describe('HostIntegrationModel Hyprland bindings.lua management and bar status',
     assert.equal(m.hasIslandShortcuts(disabled), false);
     assert.equal(disabled, base);
 
-    assert.equal(m.updateBindingsLua('', true).includes('island toggle agenda'), true);
+    assert.equal(m.updateBindingsLua('', true).includes('atoll toggle agenda'), true);
+
+    // Shortcuts written before the rename are detected and replaced in place.
+    const legacy = base + '-- omarchy-island: replace stock Calendar and World clock bar shortcuts.\n'
+      + 'o.rebind("SUPER + CTRL + ALT + D", "Calendar", "omarchy-shell island toggle agenda")\n'
+      + 'o.rebind("SUPER + CTRL + ALT + E", "World clock", "omarchy-shell island toggle world")\n';
+    assert.equal(m.hasLegacyShortcuts(legacy), true);
+    assert.equal(m.hasLegacyShortcuts(enabled), false);
+    assert.equal(m.updateBindingsLua(legacy, true), enabled);
+    assert.equal(m.updateBindingsLua(legacy, false), base);
     assert.equal(m.updateBindingsLua(m.updateBindingsLua('', true), false), '');
   });
 
@@ -32,11 +41,11 @@ describe('HostIntegrationModel Hyprland bindings.lua management and bar status',
       bar: {
         layout: {
           center: [{ id: 'omarchy.clock' }],
-          centerEnd: [{ id: 'omarchy.weather' }, { id: 'iurynathan.island-settings' }],
+          centerEnd: [{ id: 'omarchy.weather' }, { id: 'iurynathan.atoll' }],
         },
       },
     });
-    const stockStatus = m.barStatus(stockShell, '', 'iurynathan.island-settings');
+    const stockStatus = m.barStatus(stockShell, '', 'iurynathan.atoll');
     assert.equal(stockStatus.hasDuplicates, true);
     assert.equal(stockStatus.islandInCenter, false);
     assert.equal(stockStatus.canCenterCleanly, true);
@@ -45,12 +54,12 @@ describe('HostIntegrationModel Hyprland bindings.lua management and bar status',
       bar: {
         layout: {
           centerBegin: [{ id: 'omarchy.indicators' }],
-          center: [{ id: 'iurynathan.island-settings' }],
+          center: [{ id: 'iurynathan.atoll' }],
           centerEnd: [{ id: 'omarchy.system-update' }],
         },
       },
     });
-    const cleanStatus = m.barStatus(cleanShell, stockShell, 'iurynathan.island-settings');
+    const cleanStatus = m.barStatus(cleanShell, stockShell, 'iurynathan.atoll');
     assert.equal(cleanStatus.hasDuplicates, false);
     assert.equal(cleanStatus.islandInCenter, true);
     assert.equal(cleanStatus.canCenterCleanly, false);
