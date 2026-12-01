@@ -49,13 +49,13 @@ Item {
   if(!url){status="invalid-url";return false}
   if(busy||!initialized)return false
   pendingSecret=url;secretAction="store"
-  secretWrite.command=["secret-tool","store","--label=Atoll: Agenda iCal","xdg:schema","io.github.iurynathan.Atoll","key",root.sourceId]
+  secretWrite.command=["secret-tool","store","--label=Atoll: Agenda iCal","xdg:schema","atoll","key",root.sourceId]
   secretWrite.stdinEnabled=true;secretWrite.running=true;return true
  }
  function disconnectCalendar(){
   if(busy)return false
   generation++;secretAction="clear";secretWrite.stdinEnabled=false
-  secretWrite.command=["secret-tool","clear","xdg:schema","io.github.iurynathan.Atoll","key",root.sourceId]
+  secretWrite.command=["secret-tool","clear","xdg:schema","atoll","key",root.sourceId]
   secretWrite.running=true;return true
  }
  function refresh(){
@@ -119,7 +119,7 @@ Item {
  Timer { interval:900000; running:root.enabled; repeat:true; onTriggered:root.refresh() }
  Process {
   id:lookup
-  command:["secret-tool","lookup","xdg:schema","io.github.iurynathan.Atoll","key",root.sourceId]
+  command:["secret-tool","lookup","xdg:schema","atoll","key",root.sourceId]
   property string result:""
   stdout:StdioCollector { onStreamFinished:lookup.result=text.trim() }
   onExited:function(code,exitStatus){
