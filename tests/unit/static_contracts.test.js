@@ -8,7 +8,7 @@ const path = require('node:path');
 const { describe, it } = require('node:test');
 const { REPO_ROOT, PLUGIN_DIR } = require('../helpers/load_qml_js');
 
-const PLUGIN_ID = 'iurynathan.island-settings';
+const PLUGIN_ID = 'iurynathan.atoll';
 
 function walkFiles(dir, predicate = () => true) {
   const results = [];

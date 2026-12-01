@@ -203,7 +203,7 @@ Item {
  function notifyWater(forceDesktop){
   if(doNotDisturb||(!forceDesktop&&(callQuietActive||focusMuteActive)))return
   sound("water")
-  if((forceDesktop||store.value("water_notify",false)===true)&&!desktopNotice.running){desktopNotice.command=["notify-send","--app-name=linux-island","--action=drink="+strings.t("service.drink"),"--action=snooze="+strings.t("service.snooze"),"--wait",strings.t("service.waterDue"),water.consumed+" ml"];desktopNotice.running=true}
+  if((forceDesktop||store.value("water_notify",false)===true)&&!desktopNotice.running){desktopNotice.command=["notify-send","--app-name=Atoll","--action=drink="+strings.t("service.drink"),"--action=snooze="+strings.t("service.snooze"),"--wait",strings.t("service.waterDue"),water.consumed+" ml"];desktopNotice.running=true}
  }
  function previewWater(){
   if(doNotDisturb||!water.loaded||water.unreadable||desktopNotice.running)return false
@@ -231,7 +231,7 @@ Item {
   if(agendaAlert&&!callQuietActive&&!soundedAgenda[agendaAlert.reminderId||agendaAlert.id]){var next=soundedAgenda;next[agendaAlert.reminderId||agendaAlert.id]=true;soundedAgenda=next;sound("agenda")}
  }
  ShellIpc {
-  target:"island"
+  target:"atoll"
   function show(page:string):void {
    const widget=root.activeWidget()
    if(widget)widget.openExpanded(page)
@@ -265,7 +265,7 @@ Item {
   }
  }
  ShellIpc {
-  target:"island-services"
+  target:"atoll-services"
   function presentation(active:bool):bool { root.setPresentation(active); return root.presenting }
   function presentationStatus():bool { return root.presenting }
   function testWater():bool{return root.previewWater()}

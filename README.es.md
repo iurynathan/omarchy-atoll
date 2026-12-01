@@ -1,10 +1,10 @@
-# Omarchy Island
+# Atoll
 
-[![CI](https://github.com/iurynathan/omarchy-island/actions/workflows/ci.yml/badge.svg)](https://github.com/iurynathan/omarchy-island/actions/workflows/ci.yml) [![CodeQL](https://github.com/iurynathan/omarchy-island/actions/workflows/codeql.yml/badge.svg)](https://github.com/iurynathan/omarchy-island/actions/workflows/codeql.yml)
+[![CI](https://github.com/iurynathan/omarchy-atoll/actions/workflows/ci.yml/badge.svg)](https://github.com/iurynathan/omarchy-atoll/actions/workflows/ci.yml) [![CodeQL](https://github.com/iurynathan/omarchy-atoll/actions/workflows/codeql.yml/badge.svg)](https://github.com/iurynathan/omarchy-atoll/actions/workflows/codeql.yml)
 
 [Português](README.md) · [English](README.en.md)
 
-Una isla dinámica para la barra de [Omarchy](https://omarchy.org). La píldora
+Atoll es una isla dinámica para la barra de [Omarchy](https://omarchy.org). La píldora
 muestra la hora, el clima, la música y los avisos; al abrirla se convierte en un
 panel con Inicio, Mundo, Agenda y Agua. Es un plugin nativo de `omarchy-shell`
 escrito en QML: se reinicia con el shell, sigue el tema activo y no ejecuta
@@ -25,14 +25,24 @@ Las capturas están en portugués; la isla también habla español e inglés.
 Requiere Omarchy con `omarchy-shell` y soporte de plugins.
 
 ```bash
-omarchy plugin add https://github.com/iurynathan/omarchy-island.git --enable
+omarchy plugin add https://github.com/iurynathan/omarchy-atoll.git --enable
 ```
 
 Para actualizar o quitar:
 
 ```bash
-omarchy plugin update iurynathan.island-settings
+omarchy plugin update iurynathan.atoll
+omarchy plugin remove iurynathan.atoll
+```
+
+Si instalaste la versión anterior, llamada Omarchy Island
+(`iurynathan.island-settings`), cámbiala con los comandos de abajo. Se conservan
+las preferencias, el agua y los calendarios, y los atajos de Omarchy se
+actualizan solos.
+
+```bash
 omarchy plugin remove iurynathan.island-settings
+omarchy plugin add https://github.com/iurynathan/omarchy-atoll.git --enable
 ```
 
 La primera vez que abres Inicio, ofrece dos integraciones. Ambas se pueden
@@ -113,17 +123,17 @@ un clic dentro le pasa el teclado al panel.
 Desde la línea de comandos:
 
 ```bash
-omarchy-shell island show agenda     # home, world, agenda, water
-omarchy-shell island toggle home
-omarchy-shell island hide
-omarchy-shell island settings alerts # bar, media, look, information, alerts, general
-omarchy-shell island focus 25        # 0 lo termina
-omarchy-shell island drink 250
+omarchy-shell atoll show agenda     # home, world, agenda, water
+omarchy-shell atoll toggle home
+omarchy-shell atoll hide
+omarchy-shell atoll settings alerts # bar, media, look, information, alerts, general
+omarchy-shell atoll focus 25        # 0 lo termina
+omarchy-shell atoll drink 250
 ```
 
 ## Seguridad
 
-Cada push y PR pasa por el [CI](https://github.com/iurynathan/omarchy-island/actions/workflows/ci.yml):
+Cada push y PR pasa por el [CI](https://github.com/iurynathan/omarchy-atoll/actions/workflows/ci.yml):
 
 - el validador oficial de Omarchy (`omarchy plugin validate`), el mismo que ejecuta `omarchy plugin add`;
 - pruebas unitarias y de contrato, incluido un contrato de seguridad;

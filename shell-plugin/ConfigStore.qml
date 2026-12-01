@@ -93,7 +93,7 @@ Item {
         root.unreadable = false
       } catch (e) {
         // Nunca sobrescrever um arquivo que não entendemos.
-        console.warn("island-settings: config.json ilegível, sem gravar:", e)
+        console.warn("atoll: config.json ilegível, sem gravar:", e)
         root.unreadable = true
       }
       root.loaded = true

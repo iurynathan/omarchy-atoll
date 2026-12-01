@@ -51,7 +51,10 @@ ShellRoot {
     repeat: true
     onTriggered: {
       if (stage === 1 && !agenda.busy && agenda.calendarEvents.some(e => e.title === "Next month fixture")) {
-        if (agenda.events.length !== 1 || agenda.calendarEvents.length !== 1)
+        // The near-term fixture ends two hours from now, so close to midnight on
+        // the last day of a month it also overlaps the next month: count only
+        // the fixture that belongs to the month being viewed.
+        if (agenda.events.length !== 1 || agenda.calendarEvents.filter(e => e.title === "Next month fixture").length !== 1)
           throw new Error("Month view changed reminder window")
         successfulSync = agenda.lastUpdated.getTime()
         stage = 2

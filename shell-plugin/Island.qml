@@ -11,7 +11,7 @@ import "PieceOptions.js" as Options
 
 BarWidget {
   id: root
-  moduleName: "iurynathan.island-settings"
+  moduleName: "iurynathan.atoll"
   readonly property bool preview:false
   readonly property var sharedService:bar&&bar.shell?bar.shell.serviceFor(moduleName):null
   property var registeredService:null

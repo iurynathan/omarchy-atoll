@@ -9,14 +9,14 @@ import "Pages" as Pages
 import "BarLayout.js" as BarLayout
 import "PieceOptions.js" as PieceOptions
 
-// Painel de configurações da omarchy-island, no estilo do omarchy-shell.
+// Painel de configurações do Atoll, no estilo do omarchy-shell.
 // No topo, o palco: a barra real ao vivo e as peças dela. Embaixo, as opções
 // em seções, com miniaturas para as escolhas visuais.
 Item {
   id: root
 
   property var shell: null
-  readonly property var sharedService:shell?shell.serviceFor("iurynathan.island-settings"):null
+  readonly property var sharedService:shell?shell.serviceFor("iurynathan.atoll"):null
   property bool opened: false
   property int selectedPiece: -1
   property string page: "bar"
@@ -67,7 +67,7 @@ Item {
     root.opened = false
   }
   function requestClose() {
-    if (root.shell && typeof root.shell.hide === "function") root.shell.hide("iurynathan.island-settings")
+    if (root.shell && typeof root.shell.hide === "function") root.shell.hide("iurynathan.atoll")
     else root.close()
   }
 

@@ -21,9 +21,9 @@ for tool in omarchy omarchy-shell rsync; do
   command -v "$tool" >/dev/null || { echo "Required command missing: $tool" >&2; exit 1; }
 done
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-PLUGIN_DIR="$CONFIG_HOME/omarchy/plugins/iurynathan.island-settings"
+PLUGIN_DIR="$CONFIG_HOME/omarchy/plugins/iurynathan.atoll"
 if [[ -e "$PLUGIN_DIR/.git" && "$FORCE" != true ]]; then
-  echo "Plugin at $PLUGIN_DIR is managed by Omarchy git. Use 'omarchy plugin update iurynathan.island-settings' (or remove it before dev-sync)." >&2
+  echo "Plugin at $PLUGIN_DIR is managed by Omarchy git. Use 'omarchy plugin update iurynathan.atoll' (or remove it before dev-sync)." >&2
   exit 1
 fi
 omarchy plugin validate "$HERE"

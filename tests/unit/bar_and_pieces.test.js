@@ -162,7 +162,7 @@ describe('PreviewModel, LayoutProfiles, and Glyphs', () => {
     const parsed = layoutProfiles.parse(exported);
     assert.equal(parsed.name, 'Workday');
     assert.equal(parsed.settings.bar_spacing, 12);
-    assert.equal(layoutProfiles.parse('{"kind":"omarchy-island-layout","version":2}'), null);
+    assert.equal(layoutProfiles.parse('{"kind":"atoll-layout","version":2}'), null);
     assert.equal(layoutProfiles.nameOf('bad\nname'), '');
   });
 
