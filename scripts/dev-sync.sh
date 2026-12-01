@@ -27,14 +27,12 @@ if [[ -e "$PLUGIN_DIR/.git" && "$FORCE" != true ]]; then
   exit 1
 fi
 omarchy plugin validate "$HERE"
-omarchy plugin validate "$HERE/shell-plugin"
-mkdir -p "$PLUGIN_DIR" "$CONFIG_HOME/linux-island"
-if [[ -e "$PLUGIN_DIR/.git" ]]; then
-  rsync -a --delete "$HERE/shell-plugin/" "$PLUGIN_DIR/shell-plugin/"
-  cp "$HERE/manifest.json" "$PLUGIN_DIR/manifest.json"
-else
-  rsync -a --delete --exclude='.git/' "$HERE/shell-plugin/" "$PLUGIN_DIR/"
-fi
+mkdir -p "$PLUGIN_DIR/shell-plugin" "$CONFIG_HOME/linux-island"
+# Same layout as an `omarchy plugin add` checkout: the root manifest points
+# into shell-plugin/. Anything else in the folder is stale and removed.
+rsync -a --delete "$HERE/shell-plugin/" "$PLUGIN_DIR/shell-plugin/"
+cp "$HERE/manifest.json" "$PLUGIN_DIR/manifest.json"
+find "$PLUGIN_DIR" -mindepth 1 -maxdepth 1 ! -name .git ! -name shell-plugin ! -name manifest.json -exec rm -rf -- {} +
 omarchy plugin validate "$PLUGIN_DIR"
 omarchy restart shell
 echo "Synced local checkout into $PLUGIN_DIR."

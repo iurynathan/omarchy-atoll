@@ -38,10 +38,8 @@ jobs:
         run: |
           mv .omarchy "$RUNNER_TEMP/omarchy"
           echo "$RUNNER_TEMP/omarchy/bin" >> "$GITHUB_PATH"
-      - name: Validate plugin manifests
-        run: |
-          omarchy plugin validate .
-          omarchy plugin validate shell-plugin
+      - name: Validate plugin manifest
+        run: omarchy plugin validate .
       - name: Unit, contract and security tests
         run: node --test tests/unit/*.test.js
 

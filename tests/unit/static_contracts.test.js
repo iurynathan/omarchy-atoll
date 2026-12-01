@@ -47,16 +47,12 @@ function extractBraceBlock(src, openBraceIndex) {
 }
 
 describe('Omarchy plugin manifests & static contracts', () => {
-  it('keeps root manifest.json and shell-plugin/manifest.json in sync with valid files and no symlinks', () => {
-    const local = JSON.parse(fs.readFileSync(path.join(PLUGIN_DIR, 'manifest.json'), 'utf8'));
+  it('keeps a single root manifest.json (marketplace layout) with valid files and no symlinks', () => {
     const native = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'manifest.json'), 'utf8'));
-    const expectedNative = {
-      ...local,
-      entryPoints: Object.fromEntries(
-        Object.entries(local.entryPoints).map(([key, val]) => [key, `shell-plugin/${val}`])
-      ),
-    };
-    assert.deepEqual(expectedNative, native);
+    // The Omarchy marketplace accepts exactly one manifest, at the repository root.
+    assert.equal(fs.existsSync(path.join(PLUGIN_DIR, 'manifest.json')), false, 'shell-plugin/manifest.json must not exist');
+    for (const field of ['id', 'name', 'version', 'author', 'description', 'license'])
+      assert.ok(typeof native[field] === 'string' && native[field].trim(), `manifest.json needs "${field}"`);
 
     for (const rel of Object.values(native.entryPoints)) {
       const full = path.join(REPO_ROOT, rel);
@@ -68,8 +64,8 @@ describe('Omarchy plugin manifests & static contracts', () => {
     assert.deepEqual(symlinks, [], 'shell-plugin must not contain symlinks');
   });
 
-  it('passes official omarchy plugin validate on both root and shell-plugin', () => {
-    for (const target of [REPO_ROOT, PLUGIN_DIR]) {
+  it('passes official omarchy plugin validate', () => {
+    for (const target of [REPO_ROOT]) {
       const proc = spawnSync('omarchy', ['plugin', 'validate', target], {
         cwd: REPO_ROOT,
         encoding: 'utf8',
@@ -230,8 +226,9 @@ describe('scripts/dev-sync.sh developer synchronization', () => {
       const res = runSync();
       assert.equal(res.status, 0, res.stderr);
       assert.equal(fs.existsSync(stale), false);
-      assert.equal(fs.statSync(path.join(dest, 'Island.qml')).isFile(), true);
-      assert.equal(fs.statSync(path.join(dest, 'HostIntegration.qml')).isFile(), true);
+      assert.equal(fs.statSync(path.join(dest, 'manifest.json')).isFile(), true);
+      assert.equal(fs.statSync(path.join(dest, 'shell-plugin', 'Island.qml')).isFile(), true);
+      assert.equal(fs.statSync(path.join(dest, 'shell-plugin', 'HostIntegration.qml')).isFile(), true);
 
       const symlinks = walkFiles(dest).filter((p) => fs.lstatSync(p).isSymbolicLink());
       assert.deepEqual(symlinks, []);
