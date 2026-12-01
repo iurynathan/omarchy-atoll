@@ -46,6 +46,52 @@ describe('AgendaModel grouping, countdown, deduplication, and due events', () =>
     assert.equal(agenda.dueEvent([{ ...next, reminderId: 'shared' }], now, 10, { shared: true }), null);
     assert.equal(agenda.dueEvent([allDay], now, 10, {}), null);
   });
+
+  it('adds the Google authuser only for Google hosts and email accounts, and on copy only when the source opts in', () => {
+    const meet = 'https://meet.google.com/abc-defg-hij';
+    const mine = { account: 'me+work@example.com' };
+    const withMine = `${meet}?authuser=me%2Bwork%40example.com`;
+    assert.equal(agenda.accountEmail(' me@example.com '), 'me@example.com');
+    assert.equal(agenda.accountEmail("o'brien@example.co.uk"), "o'brien@example.co.uk");
+    for (const bad of ['', 'Work', 'me@', '@example.com', 'a b@example.com', 'me@example', '.a@example.com',
+      'a..b@example.com', 'a.@example.com', 'a@-example.com', 'a@example-.com', 'a\u0001@example.com', `${'a'.repeat(70)}@example.com`])
+      assert.equal(agenda.accountEmail(bad), '', bad);
+
+    // Abrir: com e-mail, abre nessa conta (trocando um authuser vindo do convite); sem e-mail, intacto.
+    assert.equal(agenda.accountLink(mine, meet, false), withMine);
+    assert.equal(agenda.accountLink(mine, `${meet}?authuser=0&hs=1`, false), `${meet}?hs=1&authuser=me%2Bwork%40example.com`);
+    assert.equal(agenda.accountLink({ account: 'Work' }, `${meet}?authuser=1`, false), `${meet}?authuser=1`);
+    assert.equal(agenda.accountLink(null, meet, false), meet);
+    assert.equal(agenda.accountLink(mine, '', false), '');
+    // Copiar: sem a opção, nunca leva authuser, nem o que já veio no link.
+    assert.equal(agenda.accountLink(mine, meet, true), meet);
+    assert.equal(agenda.accountLink(mine, `${meet}?authuser=me%40example.com`, true), meet);
+    assert.equal(agenda.accountLink({ account: 'Work' }, `${meet}?AuthUser=1#x`, true), `${meet}#x`);
+    assert.equal(agenda.accountLink({ ...mine, copyAccount: true }, meet, true), withMine);
+    assert.equal(agenda.hasAccount(withMine), true);
+    assert.equal(agenda.hasAccount(meet), false);
+    assert.equal(agenda.hasAccount('https://zoom.us/j/1?authuser=1'), false);
+    assert.equal(agenda.accountLink({ account: "o'brien@example.com" }, meet, false), `${meet}?authuser=o%27brien%40example.com`);
+
+    assert.equal(agenda.withGoogleAccount('https://calendar.google.com/calendar/event?eid=x#top', 'me@example.com'),
+      'https://calendar.google.com/calendar/event?eid=x&authuser=me%40example.com#top');
+    assert.equal(agenda.withGoogleAccount('https://docs.google.com/d?', 'me@example.com'), 'https://docs.google.com/d?authuser=me%40example.com');
+    assert.equal(agenda.withGoogleAccount('https://docs.google.com/d?next=/x?authuser=1', 'me@example.com'),
+      'https://docs.google.com/d?next=/x?authuser=1&authuser=me%40example.com');
+    assert.equal(agenda.withGoogleAccount(`${meet}?%61uthuser=1&authuser`, 'me@example.com'), `${meet}?authuser=me%40example.com`);
+    const long = `${meet}?x=${'a'.repeat(2048 - meet.length - 3)}`;
+    assert.equal(long.length, 2048);
+    assert.equal(agenda.withGoogleAccount(long, 'me@example.com'), long);
+    for (const other of ['https://zoom.us/j/1', 'https://teams.microsoft.com/l/meetup-join/1', 'https://meet.google.com.evil.example/x', 'https://evil.example/?u=https://meet.google.com/x'])
+      assert.equal(agenda.withGoogleAccount(other, 'me@example.com'), other);
+
+    // Evento em duas fontes: vale a primeira com e-mail, mesmo partindo do evento de uma só fonte.
+    const fromOrg = { ...next, uid: 'u', reminderId: 'u', sourceId: 'a', account: 'Org' };
+    const fromMe = { ...next, uid: 'u', reminderId: 'u', sourceId: 'b', account: 'me@example.com', copyAccount: true };
+    assert.equal(agenda.accountLink(agenda.combine([fromOrg, fromMe])[0], meet, true), `${meet}?authuser=me%40example.com`);
+    assert.equal(agenda.accountLink(fromOrg, meet, true, [fromOrg, fromMe]), `${meet}?authuser=me%40example.com`);
+    assert.equal(agenda.accountLink(fromOrg, meet, false), meet);
+  });
 });
 
 describe('IcalModel parsing, recurrence, timezones, and link extraction', () => {

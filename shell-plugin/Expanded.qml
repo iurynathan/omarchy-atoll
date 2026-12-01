@@ -28,6 +28,7 @@ PanelWindow {
  property int pageDirection:1
  property int worldOffsetMin:0
  property bool homeCopied:false
+ property bool homeCopiedWithAccount:false
  Timer { id:homeCopiedReset; interval:1800; onTriggered:root.homeCopied=false }
  onPageChanged:changePage()
  onOpenedChanged: if (!opened) {
@@ -583,17 +584,22 @@ PanelWindow {
           text: root.strings.t("agenda.join")
           bordered: true
           focusable: true
-          onClicked: Qt.openUrlExternally(upNextCard.meetingUrl)
+          onClicked: {
+           const safeUrl = Description.httpsUrl(AgendaModel.accountLink(upNextCard.nextEvent, upNextCard.meetingUrl, false, upNextCard.agendaObj ? upNextCard.agendaObj.events : null))
+           if (safeUrl) Qt.openUrlExternally(safeUrl)
+          }
          }
          Button { foreground:root.island.foreground;
           objectName: "islandHomeUpNextCopy"
           visible: upNextCard.meetingUrl !== ""
           text: root.homeCopied ? "✓" : "󰆏"
-          tooltipText: root.strings.t(root.homeCopied ? "agenda.copied" : "agenda.copyLink")
+          tooltipText: root.strings.t(!root.homeCopied ? "agenda.copyLink" : root.homeCopiedWithAccount ? "agenda.copiedWithAccount" : "agenda.copied")
           Accessible.name: tooltipText
           focusable: true
           onClicked: {
-           Quickshell.clipboardText = upNextCard.meetingUrl
+           const copied = Description.httpsUrl(AgendaModel.accountLink(upNextCard.nextEvent, upNextCard.meetingUrl, true, upNextCard.agendaObj ? upNextCard.agendaObj.events : null)) || upNextCard.meetingUrl
+           Quickshell.clipboardText = copied
+           root.homeCopiedWithAccount = AgendaModel.hasAccount(copied)
            root.homeCopied = true
            homeCopiedReset.restart()
           }

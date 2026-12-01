@@ -90,14 +90,20 @@ Column {
  }
  property var detailsTrigger:null
  property string copiedTarget:""
+ property bool copiedWithAccount:false
+ property string copiedLink:""
  Timer { id:copiedReset; interval:1800; onTriggered:root.copiedTarget="" }
  function copyMeetingLink(event, tag){
   var url=event?Description.httpsUrl(event.meeting||event.url):null
   if(!url)return
-  Quickshell.clipboardText=url
+  var copied=Description.httpsUrl(Model.accountLink(event,url,true,agenda?agenda.events:null))||url
+  Quickshell.clipboardText=copied
+  copiedLink=copied
+  copiedWithAccount=Model.hasAccount(copied)
   copiedTarget=tag
   copiedReset.restart()
  }
+ function copiedLabel(tag){return strings.t(copiedTarget!==tag?"agenda.copyLink":copiedWithAccount?"agenda.copiedWithAccount":"agenda.copied")}
  function clock(time){return new Date(time).toLocaleTimeString(Qt.locale(strings.language),timeFormat)}
  function dateLabel(time){return new Date(time).toLocaleDateString(Qt.locale(strings.language),Locale.LongFormat)}
  function detailsTime(event){
@@ -123,7 +129,8 @@ Column {
  function countdown(event){var value=Model.countdown(event,now);return value.ongoing?strings.t("agenda.ongoing"):strings.t("agenda.inMinutes").arg(value.minutes)}
  function openEvent(event){
   var url=Description.httpsUrl(event.meeting||event.url)
-  if(url)Qt.openUrlExternally(url)
+  var safeUrl=url?Description.httpsUrl(Model.accountLink(event,url,false,agenda?agenda.events:null)):""
+  if(safeUrl)Qt.openUrlExternally(safeUrl)
  }
  Column {
   width:parent.width
@@ -285,7 +292,7 @@ Column {
    Row {
     spacing:Style.spacing.sm
     Button { fontFamily:root.theme?root.theme.family:Style.font.family; foreground:root.theme?root.theme.foreground:Commons.Color.foreground;text:root.strings.t("agenda.join");visible:!!root.highlighted&&!!root.highlighted.meeting;focusable:true;bordered:true;onClicked:root.openEvent(root.highlighted)}
-    Button { fontFamily:root.theme?root.theme.family:Style.font.family; foreground:root.theme?root.theme.foreground:Commons.Color.foreground;objectName:"agendaCopyHighlight";text:root.strings.t(root.copiedTarget==="highlight"?"agenda.copied":"agenda.copyLink");visible:!!root.highlighted&&!!root.highlighted.meeting;focusable:true;onClicked:root.copyMeetingLink(root.highlighted,"highlight")}
+    Button { fontFamily:root.theme?root.theme.family:Style.font.family; foreground:root.theme?root.theme.foreground:Commons.Color.foreground;objectName:"agendaCopyHighlight";text:root.copiedLabel("highlight");visible:!!root.highlighted&&!!root.highlighted.meeting;focusable:true;onClicked:root.copyMeetingLink(root.highlighted,"highlight")}
     Button { fontFamily:root.theme?root.theme.family:Style.font.family; foreground:root.theme?root.theme.foreground:Commons.Color.foreground;id:noticeDetails;text:root.strings.t("agenda.details");focusable:true;onClicked:{root.detailsTrigger=noticeDetails;root.openDetails(root.highlighted)}}
     Button { fontFamily:root.theme?root.theme.family:Style.font.family; foreground:root.theme?root.theme.foreground:Commons.Color.foreground;
      objectName:"agendaDismiss"
@@ -397,12 +404,12 @@ Column {
   Row {
    spacing:Style.spacing.sm
    Button { fontFamily:root.theme?root.theme.family:Style.font.family; foreground:root.theme?root.theme.foreground:Commons.Color.foreground;text:root.strings.t("agenda.join");visible:!!root.details&&!!root.details.meeting;bordered:true;focusable:true;onClicked:root.openEvent(root.details)}
-   Button { fontFamily:root.theme?root.theme.family:Style.font.family; foreground:root.theme?root.theme.foreground:Commons.Color.foreground;objectName:"agendaCopyDetails";text:root.strings.t(root.copiedTarget==="details"?"agenda.copied":"agenda.copyLink");visible:!!root.details&&!!root.details.meeting;focusable:true;onClicked:root.copyMeetingLink(root.details,"details")}
+   Button { fontFamily:root.theme?root.theme.family:Style.font.family; foreground:root.theme?root.theme.foreground:Commons.Color.foreground;objectName:"agendaCopyDetails";text:root.copiedLabel("details");visible:!!root.details&&!!root.details.meeting;focusable:true;onClicked:root.copyMeetingLink(root.details,"details")}
    Button { fontFamily:root.theme?root.theme.family:Style.font.family; foreground:root.theme?root.theme.foreground:Commons.Color.foreground;
     text:root.strings.t("agenda.open")
     visible:!!root.details&&!!root.details.url&&root.details.url!==root.details.meeting
     focusable:true
-    onClicked:root.openEvent({url:root.details.url})
+    onClicked:root.openEvent(Object.assign({},root.details,{meeting:""}))
    }
   }
   PanelText {theme:root.theme;width:parent.width;font.bold:true;text:root.strings.t("agenda.description")}
@@ -413,7 +420,8 @@ Column {
    textFormat:TextEdit.RichText
    onLinkActivated:function(link){
     var target=Description.httpsUrl(link)
-    if(target)Qt.openUrlExternally(target)
+    var safeUrl=target?Description.httpsUrl(Model.accountLink(root.details,target,false)):""
+    if(safeUrl)Qt.openUrlExternally(safeUrl)
    }
    readOnly:true;selectByMouse:true;wrapMode:TextEdit.Wrap
    color:root.theme?root.theme.foreground:Commons.Color.menu.text

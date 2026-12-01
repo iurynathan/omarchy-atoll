@@ -112,6 +112,8 @@ describe('Security contracts', () => {
         if (!defined) violations.push(`${rel}:${lineOf(src, match.index)} opens "${match[1]}" without Description.httpsUrl`);
       }
       if (/Qt\.openUrlExternally\(\s*["'`]/.test(src)) violations.push(`${rel} opens a literal URL`);
+      for (const match of src.matchAll(/Qt\.openUrlExternally\((?!\s*[A-Za-z_$][\w$.]*\s*\))/g))
+        violations.push(`${rel}:${lineOf(src, match.index)} opens an expression; assign it from Description.httpsUrl first`);
     }
     assert.deepEqual(violations, [], violations.join('\n'));
 

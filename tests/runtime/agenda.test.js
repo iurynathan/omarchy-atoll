@@ -140,4 +140,12 @@ printf '%s\\n' END:VCALENDAR
       timeoutMs: 12000,
     });
   });
+
+  it('shows the copy-with-account toggle only for email accounts and saves it on the source', async () => {
+    await runQsTest({
+      qmlFile: 'calendar_connection.qml',
+      expectMarker: 'ISLAND_CALENDAR_CONNECTION_OK',
+      timeoutMs: 12000,
+    });
+  });
 });
