@@ -125,7 +125,7 @@ printf '%s\\n' END:VCALENDAR
 `,
       },
       verify: (sandbox) => {
-        const rawConfig = sandbox.readFile('config/linux-island/config.json');
+        const rawConfig = sandbox.readFile('config/atoll/config.json');
         assert.equal(rawConfig.includes('https:'), false, 'Private calendar URL leaked into config.json');
         const parsed = JSON.parse(rawConfig);
         assert.equal(parsed.agenda_sources['ical-url-2'].color, '#2288cc');

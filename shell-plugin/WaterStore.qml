@@ -9,7 +9,7 @@ Item {
   property bool loaded: false
   property bool unreadable: false
   property string error: ""
-  readonly property string directory:(Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/linux-island"
+  readonly property string directory:(Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/atoll"
   // Caminho do arquivo com ~ no lugar da home, para a mensagem de erro.
   readonly property string displayPath: {
     var path = directory + "/water.json", home = Quickshell.env("HOME")

@@ -27,7 +27,7 @@ if [[ -e "$PLUGIN_DIR/.git" && "$FORCE" != true ]]; then
   exit 1
 fi
 omarchy plugin validate "$HERE"
-mkdir -p "$PLUGIN_DIR/shell-plugin" "$CONFIG_HOME/linux-island"
+mkdir -p "$PLUGIN_DIR/shell-plugin" "$CONFIG_HOME/atoll"
 # Same layout as an `omarchy plugin add` checkout: the root manifest points
 # into shell-plugin/. Anything else in the folder is stale and removed.
 rsync -a --delete "$HERE/shell-plugin/" "$PLUGIN_DIR/shell-plugin/"

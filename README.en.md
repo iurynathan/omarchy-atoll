@@ -34,16 +34,6 @@ omarchy plugin update iurynathan.atoll
 omarchy plugin remove iurynathan.atoll
 ```
 
-If you installed the earlier version, called Omarchy Island
-(`iurynathan.island-settings`), switch with the commands below. Preferences,
-water history and calendars are kept, and the Omarchy shortcuts update by
-themselves.
-
-```bash
-omarchy plugin remove iurynathan.island-settings
-omarchy plugin add https://github.com/iurynathan/omarchy-atoll.git --enable
-```
-
 The first time you open Home, it offers two integrations. Both can be undone in
 **Settings → General → Omarchy integration**:
 
@@ -150,13 +140,12 @@ keyring and reach `curl` through standard input, never as an argument.
 
 | File | Contents |
 |---|---|
-| `~/.config/linux-island/config.json` | preferences |
-| `~/.local/state/linux-island/water.json` | today's water intake |
-| `~/.cache/linux-island/` | last forecast and location |
+| `~/.config/atoll/config.json` | preferences |
+| `~/.local/state/atoll/water.json` | today's water intake |
+| `~/.cache/atoll/` | last forecast and location |
 | system keyring | iCal links |
 
-`XDG_CONFIG_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` are respected. The
-`linux-island` name comes from the original project and was kept to preserve data.
+`XDG_CONFIG_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` are respected.
 
 ## Development
 
@@ -176,7 +165,6 @@ node --test --test-concurrency=1 tests/runtime/  # QML components in Quickshell
 Runtime tests need an Omarchy Wayland session and run in temporary directories,
 without touching your data.
 
-## Credits and license
+## License
 
-Started as [linux-island](https://github.com/mrlazarias/linux-island) by Murilo
-Azarias. MIT license: [LICENSE](LICENSE).
+MIT: [LICENSE](LICENSE).

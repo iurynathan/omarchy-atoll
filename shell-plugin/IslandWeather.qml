@@ -24,7 +24,7 @@ Item {
   property bool restored: false
   property var cachedPoint: null
   property string pendingCache: ""
-  readonly property string cacheDirectory: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/linux-island"
+  readonly property string cacheDirectory: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/atoll"
   readonly property bool busy: !!request || refreshDelay.running
   readonly property bool stale: !!report && (restored || error !== "")
   readonly property string label: report ? Model.weatherIcon(report.code, report.day) + " " + report.temperature + "°" : ""
@@ -160,5 +160,5 @@ Item {
     atomicWrites: true
     printErrors: false
   }
-  FileView { id: locationCache; path: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/linux-island/location.json"; blockLoading: true; printErrors: false }
+  FileView { id: locationCache; path: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/atoll/location.json"; blockLoading: true; printErrors: false }
 }

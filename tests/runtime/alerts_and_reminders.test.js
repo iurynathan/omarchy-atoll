@@ -24,7 +24,7 @@ describe('Alerts, sample previews, and hydration reminders runtime (Quickshell)'
       for (const quiet of [true, false]) {
         sandbox.removeFile('sounds');
         sandbox.removeFile('notices');
-        sandbox.writeFile('config/linux-island/config.json', {
+        sandbox.writeFile('config/atoll/config.json', {
           agenda_enabled: false,
           notif_enabled: false,
           notif_dnd: quiet,
@@ -39,7 +39,7 @@ describe('Alerts, sample previews, and hydration reminders runtime (Quickshell)'
           water_snooze_min: 10,
           eq_reactive: false,
         });
-        sandbox.writeFile('state/linux-island/water.json', {
+        sandbox.writeFile('state/atoll/water.json', {
           date: localDateIso(),
           consumed: 0,
           anchor: Math.floor(Date.now() / 1000) - 600,
@@ -76,7 +76,7 @@ describe('Alerts, sample previews, and hydration reminders runtime (Quickshell)'
       expectMarker: 'ISLAND_ALERT_TESTS_OK',
       timeoutMs: 12000,
       files: {
-        'config/linux-island/config.json': {
+        'config/atoll/config.json': {
           agenda_enabled: false,
           water_enabled: false,
           notif_enabled: false,
@@ -98,7 +98,7 @@ printf '%s\\n' "$*" >> "$ISLAND_TEST_DIR/sounds"
         const sounds = sandbox.readFile('sounds').trim().split('\n');
         assert.equal(sounds.length, 2);
         assert.match(sandbox.readFile('sounds'), /--volume=0\.42/);
-        assert.equal(sandbox.exists('state/linux-island/water.json'), false, 'Sample alerts must not persist water.json');
+        assert.equal(sandbox.exists('state/atoll/water.json'), false, 'Sample alerts must not persist water.json');
       },
     });
   });

@@ -85,12 +85,12 @@ describe('Settings editors, previews, weather cache, and Omarchy host integratio
       expectMarker: 'ISLAND_WORLD_EDITOR_OK',
       timeoutMs: 15000,
       files: {
-        'config/linux-island/config.json': {
+        'config/atoll/config.json': {
           world_cities: 'London|Europe/London',
         },
       },
       verify: (sandbox) => {
-        const config = JSON.parse(sandbox.readFile('config/linux-island/config.json'));
+        const config = JSON.parse(sandbox.readFile('config/atoll/config.json'));
         assert.deepEqual(config.world_cities, [{ name: 'Tokyo office', zone: 'Asia/Tokyo' }]);
       },
     });
@@ -111,7 +111,7 @@ describe('Settings editors, previews, weather cache, and Omarchy host integratio
             },
           },
         },
-        'config/linux-island/config.json': {
+        'config/atoll/config.json': {
           agenda_enabled: false,
           water_enabled: false,
           notif_enabled: false,
@@ -133,7 +133,7 @@ fi
       },
       verify: (sandbox) => {
         assert.equal(sandbox.readFile('config/hypr/bindings.lua'), '-- user line\n');
-        assert.equal(sandbox.exists('state/linux-island/backups/bindings.lua.bak'), true);
+        assert.equal(sandbox.exists('state/atoll/backups/bindings.lua.bak'), true);
         const commands = sandbox.readFile('commands');
         assert.match(commands, /hyprctl reload/);
         assert.match(commands, /hyprctl configerrors/);
@@ -158,7 +158,7 @@ fi
             },
           },
         },
-        'config/linux-island/config.json': {
+        'config/atoll/config.json': {
           agenda_enabled: false,
           water_enabled: false,
           notif_enabled: false,
