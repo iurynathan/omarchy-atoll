@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "iurynathan.island-settings",
+  "name": "Omarchy Island",
+  "version": "0.1.0",
+  "author": "iurynathan",
+  "license": "MIT",
+  "description": "Native island pill, expanded panel, settings and reminder services for Omarchy.",
+  "kinds": [
+    "overlay",
+    "bar-widget",
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "shell-plugin/Settings.qml",
+    "barWidget": "shell-plugin/Island.qml",
+    "service": "shell-plugin/Services.qml"
+  },
+  "barWidget": {
+    "displayName": "Island",
+    "description": "Native island pill: clock, weather and media",
+    "category": "Time",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}
