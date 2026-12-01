@@ -174,6 +174,25 @@ ShellRoot {
             || description.text.includes("pixel"))
           throw new Error("Unsafe or missing rich text in Qt document")
         view.closeDetails()
+        const copyButton = window.find(view, "agendaCopyHighlight")
+        copyButton.clicked()
+        if (view.copiedWithAccount || copyButton.text !== "Copied")
+          throw new Error("Copy added an account without an email source")
+        const original = backend.events
+        const meet = "https://meet.google.com/abc-defg-hij"
+        // O destaque vem só da fonte "work" (sem e-mail); a conta vem da cópia do mesmo evento em outra fonte.
+        const shared = { uid: "shared-one", reminderId: "shared-one" }
+        const twin = Object.assign({}, original[0], shared, { id: "one-twin", sourceId: "personal", account: "me@example.com", copyAccount: true })
+        backend.events = [Object.assign({}, original[0], shared), twin].concat(original.slice(1))
+        copyButton.clicked()
+        if (!view.copiedWithAccount || copyButton.text !== "Copied with account"
+            || view.copiedLink !== meet + "?authuser=me%40example.com")
+          throw new Error("Copy ignored the account of the shared event: " + view.copiedLink)
+        backend.events = [Object.assign({}, original[0], { meeting: meet + "?authuser=me%40example.com" })].concat(original.slice(1))
+        copyButton.clicked()
+        if (view.copiedWithAccount || copyButton.text !== "Copied" || view.copiedLink !== meet)
+          throw new Error("Copy kept an authuser the source did not allow: " + view.copiedLink)
+        backend.events = original
         window.find(view, "agendaDismiss").clicked()
         if (view.highlighted !== null) throw new Error("Dismiss failed")
         window.find(view, "agendaNextMonth").clicked()

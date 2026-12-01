@@ -2,6 +2,7 @@ import QtQuick
 import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
+import "AgendaModel.js" as Agenda
 
 Column {
  id: root
@@ -64,6 +65,25 @@ Column {
        }
       }
      }
+    }
+    SettingRow {
+     width: parent.width
+     visible: !!Agenda.accountEmail(card.modelData.metadata.account)
+     title: root.strings.t("agenda.copyAccount")
+     description: root.strings.t("agenda.copyAccountHint")
+     IslandToggle {
+      objectName: "agendaCopyAccount"
+      checked: card.modelData.metadata.copyAccount === true
+      onToggled: card.update({copyAccount:!checked})
+     }
+    }
+    PanelText {
+     width: parent.width
+     visible: !Agenda.accountEmail(card.modelData.metadata.account)
+     text: root.strings.t("agenda.accountEmailHint")
+     color: Qt.darker(Commons.Color.menu.text, 1.25)
+     font.pixelSize: Style.font.bodySmall
+     wrapMode: Text.Wrap
     }
     Row {
      spacing: Style.spacing.md

@@ -200,7 +200,9 @@ BarWidget {
   function handleQuickAction() {
     if (!noticeData) return
     if (noticeData.actionKind === "join" && noticeData.actionUrl) {
-      var safeUrl = Description.httpsUrl(noticeData.actionUrl)
+      // A conta do Google é resolvida só no clique: o aviso se recalcula a cada segundo.
+      var alertEvent = noticeData.kind === "meeting" && sharedService ? sharedService.agendaAlert : null
+      var safeUrl = Description.httpsUrl(Agenda.accountLink(alertEvent, noticeData.actionUrl, false, sharedService && sharedService.agenda ? sharedService.agenda.events : null))
       if (safeUrl) Qt.openUrlExternally(safeUrl)
     } else if (noticeData.actionKind === "drink" && noticeData.canDrink === true && sharedService && sharedService.water) {
       var cup = Math.max(50, Math.min(1500, Math.round(Number(config.value("water_cup_ml", 250)) || 250)))

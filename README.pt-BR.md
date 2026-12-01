@@ -62,7 +62,10 @@ outro horário (de −12 h a +12 h).
 
 **Agenda.** Até 10 calendários iCal (Google, Outlook, iCloud). O link fica no
 chaveiro do sistema, nunca no arquivo de configuração. Mostra o mês, os próximos
-eventos, filtro por calendário, detalhes do evento e o link da reunião.
+eventos, filtro por calendário, detalhes do evento e o link da reunião. Com o
+e-mail da conta Google no calendário, links do Meet e do Google Agenda abrem
+nessa conta (`authuser`); o link copiado só leva a conta se você ligar isso no
+calendário.
 
 **Água.** Meta diária, doses rápidas, desfazer a última dose e lembretes dentro
 de um horário.
