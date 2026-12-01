@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "iurynathan.atoll",
   "name": "Atoll",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": "iurynathan",
   "license": "MIT",
   "description": "A dynamic island for the Omarchy bar: clock, weather, media, meeting countdown, focus and water reminders.",
