@@ -67,9 +67,11 @@ otra hora (de −12 h a +12 h).
 **Agenda.** Hasta 10 calendarios iCal (Google, Outlook, iCloud). El enlace se
 guarda en el llavero del sistema, nunca en el archivo de configuración. Muestra
 el mes, los próximos eventos, un filtro por calendario, los detalles del evento y
-el enlace de la reunión. Con el correo de la cuenta de Google en el calendario,
+el enlace de la reunión. Con el correo de la cuenta de Google en el calendario y
+**Abrir los enlaces de Google en esta cuenta** activado en él (Ajustes → Avisos),
 los enlaces de Meet y Google Calendar se abren en esa cuenta (`authuser`); el
-enlace copiado solo la incluye si lo activas en el calendario.
+enlace copiado solo la incluye si también lo activas. Hasta entonces, el correo
+es solo una etiqueta y no se envía a Google.
 
 **Agua.** Meta diaria, dosis rápidas, deshacer la última dosis y recordatorios
 dentro de un horario.

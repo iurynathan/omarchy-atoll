@@ -5,6 +5,21 @@
 // em inglês, e um teste confere que as versões batem com ele e com o manifest.
 var releases = [
   {
+    version: "1.3.0",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "Google links open in a calendar's account only after you turn on “Open Google links in this account” for that calendar in Settings → Alerts. Until then, an email saved as the account is only a label and is not sent to Google; copying links with the account needs it on too."
+      ],
+      pt: [
+        "Links do Google só abrem na conta da agenda depois que você liga “Abrir links do Google nesta conta” nessa agenda, em Configurações → Avisos. Até lá, um e-mail salvo como conta é só um rótulo e não vai para o Google; copiar o link com a conta também depende disso."
+      ],
+      es: [
+        "Los enlaces de Google solo se abren en la cuenta del calendario después de activar “Abrir los enlaces de Google en esta cuenta” en ese calendario, en Ajustes → Avisos. Hasta entonces, un correo guardado como cuenta es solo una etiqueta y no se envía a Google; copiar el enlace con la cuenta también lo necesita."
+      ]
+    }
+  },
+  {
     version: "1.2.0",
     date: "2026-12-08",
     items: {
@@ -19,7 +34,7 @@ var releases = [
         "Enquanto uma agenda está para baixar, o botão de atualizar fica desabilitado, e atualizar nesse momento não baixa mais duas vezes."
       ],
       es: [
-        "Novedades: esta lista ahora aparece en Configuración → General.",
+        "Novedades: esta lista ahora aparece en Ajustes → General.",
         "Un calendario que sigue fallando al descargarse (un enlace revocado, por ejemplo) se reintenta tras 1, 2, 4 y 8 minutos y, después, solo cada 15 minutos, en lugar de cada minuto.",
         "Mientras un calendario está por descargarse, su botón de actualizar queda desactivado, y actualizar en ese momento ya no lo descarga dos veces."
       ]

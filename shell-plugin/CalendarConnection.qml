@@ -50,7 +50,7 @@ Column {
       placeholderText: root.strings.t("agenda.sourceAccount")
       text: card.modelData.metadata.account || ""
       maximumLength: 80
-      onEditingFinished: if (text.trim() !== (card.modelData.metadata.account || "")) card.update({account:text.trim()})
+      onEditingFinished: if (text.trim() !== (card.modelData.metadata.account || "")) card.update({account:text.trim(), openAccount:false, copyAccount:false})
      }
      ColorField {
       strings: root.strings
@@ -69,6 +69,17 @@ Column {
     SettingRow {
      width: parent.width
      visible: !!Agenda.accountEmail(card.modelData.metadata.account)
+     title: root.strings.t("agenda.openAccount")
+     description: root.strings.t("agenda.openAccountHint")
+     IslandToggle {
+      objectName: "agendaOpenAccount"
+      checked: card.modelData.metadata.openAccount === true
+      onToggled: card.update({openAccount:!checked})
+     }
+    }
+    SettingRow {
+     width: parent.width
+     visible: !!Agenda.accountEmail(card.modelData.metadata.account) && card.modelData.metadata.openAccount === true
      title: root.strings.t("agenda.copyAccount")
      description: root.strings.t("agenda.copyAccountHint")
      IslandToggle {

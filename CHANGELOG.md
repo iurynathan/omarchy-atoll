@@ -2,6 +2,10 @@
 
 What changed in each Atoll release. The three latest releases also show, in English, Portuguese or Spanish, in **Settings → General → What's new**.
 
+## 1.3.0 · 2026-12-08
+
+- Google links open in a calendar's account only after you turn on “Open Google links in this account” for that calendar in Settings → Alerts. Until then, an email saved as the account is only a label and is not sent to Google; copying links with the account needs it on too. ([#22](https://github.com/iurynathan/omarchy-atoll/pull/22))
+
 ## 1.2.0 · 2026-12-08
 
 - What's new: this list now shows in Settings → General.

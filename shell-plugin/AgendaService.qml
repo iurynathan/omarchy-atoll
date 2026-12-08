@@ -37,7 +37,8 @@ Item {
      id: feed.sourceId + "|" + event.id,
      reminderId: event.uid ? JSON.stringify([event.uid, event.start, event.end]) : feed.sourceId + "|" + event.id,
      sourceId: feed.sourceId, sourceName: feed.metadata.name || "",
-     account: feed.metadata.account || "", copyAccount: feed.metadata.copyAccount === true, sourceColor: feed.sourceColor,
+     account: feed.metadata.account || "", openAccount: feed.metadata.openAccount === true, copyAccount: feed.metadata.copyAccount === true,
+     sourceColor: feed.sourceColor,
      reminders: feed.metadata.reminders !== false, stale: feed.stale
     }))
    }

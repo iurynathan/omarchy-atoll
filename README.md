@@ -65,8 +65,10 @@ time (−12 h to +12 h).
 **Agenda.** Up to 10 iCal calendars (Google, Outlook, iCloud). The link lives in
 the system keyring, never in the config file. Shows the month, upcoming events,
 a calendar filter, event details and the meeting link. With the Google account
-email on a calendar, Meet and Google Calendar links open in that account
-(`authuser`); copied links include it only if you turn that on for the calendar.
+email on a calendar and **Open Google links in this account** turned on for it
+(Settings → Alerts), Meet and Google Calendar links open in that account
+(`authuser`); copied links include it only if you also turn that on. Until then
+the email is only a label and is not sent to Google.
 
 **Water.** Daily goal, quick doses, undo of the last dose and reminders within a
 time window.
