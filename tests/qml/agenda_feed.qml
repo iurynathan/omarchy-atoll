@@ -5,6 +5,7 @@ import "../../shell-plugin" as Island
 ShellRoot {
   property int stage: 0
   property real successfulSync: 0
+  property int failures: 0
 
   QtObject {
     id: config
@@ -14,6 +15,7 @@ ShellRoot {
   Island.AgendaFeed {
     id: agenda
     store: config
+    retryInterval: 300
     onStatusChanged: {
       if (status === "ready") {
         const expectedMs = Number(Quickshell.env("ISLAND_TEST_EXPECTED")) * 1000
@@ -24,6 +26,14 @@ ShellRoot {
           const next = new Date()
           next.setMonth(next.getMonth() + 1)
           agenda.setMonth(next.getFullYear(), next.getMonth())
+        } else if (stage === 2) {
+          // Two failed downloads in a row, then the short retry recovers on its own.
+          if (failures !== 2 || stale || refreshError !== "" || lastUpdated.getTime() <= successfulSync)
+            throw new Error("Automatic retry did not recover the feed")
+          stage = 3
+          Qt.callLater(function () {
+            if (!agenda.disconnectCalendar()) throw new Error("Disconnect failed")
+          })
         } else if (stage === 4) {
           console.log("ISLAND_AGENDA_RUNTIME_OK")
           Qt.quit()
@@ -31,10 +41,7 @@ ShellRoot {
       } else if (status === "fetch-error" && stage === 2) {
         if (!stale || events.length !== 1 || lastUpdated.getTime() !== successfulSync)
           throw new Error("Failed refresh lost usable cached events or the last success")
-        stage = 3
-        Qt.callLater(function () {
-          if (!agenda.disconnectCalendar()) throw new Error("Disconnect failed")
-        })
+        failures++
       } else if (status === "disconnected" && stage === 3) {
         stage = 4
         Qt.callLater(function () {
