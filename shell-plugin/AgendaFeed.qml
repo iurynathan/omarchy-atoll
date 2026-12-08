@@ -39,7 +39,9 @@ Item {
  property int retryInterval:60000
  property real rangeStart:0
  property real rangeEnd:0
- readonly property bool busy:lookup.running||secretWrite.running||fetch.running||dateProbe.running||zoneCheck.running||pendingDates.length>0
+ readonly property bool working:lookup.running||secretWrite.running||fetch.running||dateProbe.running||zoneCheck.running||pendingDates.length>0
+ // O download que começa em 250 ms (refreshLater) também ocupa a fonte.
+ readonly property bool busy:working||refreshLater.running&&connected&&enabled
  readonly property bool enabled:store.value("agenda_enabled",true)===true
  onEnabledChanged:{generation++;retry.stop();events=[];calendarEvents=[];pendingDates=[];if(!enabled){if(fetch.running)fetch.running=false}else refreshLater.restart()}
  readonly property int days:Model.integer(store.value("agenda_days",7),7,1,30)
@@ -60,10 +62,10 @@ Item {
   secretWrite.running=true;return true
  }
  function refresh(){
-  if(busy)return
+  if(working)return
   if(!connected&&status==="keyring-error"){lookup.running=true;return}
   if(!enabled||!connected||!secretUrl)return
-  status="loading";fetch.requestGeneration=generation;fetch.stdinEnabled=true;fetch.running=true
+  refreshLater.stop();status="loading";fetch.requestGeneration=generation;fetch.stdinEnabled=true;fetch.running=true
  }
  function setMonth(year,month){
   if(!Number.isInteger(year)||year<1970||year>2200||!Number.isInteger(month)||month<0||month>11)return
