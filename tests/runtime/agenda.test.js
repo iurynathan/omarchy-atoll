@@ -27,7 +27,7 @@ function pad2(n) {
 }
 
 describe('Agenda runtime (Quickshell)', () => {
-  it('syncs private iCal feed via curl stdin, resolves TZID, preserves stale cache on error, and reconnects', async () => {
+  it('syncs private iCal feed via curl stdin, resolves TZID, keeps stale cache on error, retries on its own, and reconnects', async () => {
     const nowMs = Date.now();
     const startDate = new Date(nowMs + 3600 * 1000);
     const endDate = new Date(nowMs + 7200 * 1000);
@@ -83,13 +83,17 @@ esac
 for arg in "$@"; do [[ "$arg" != https:* ]] || exit 2; done
 IFS= read -r input
 [[ "$input" == 'url = "https://example.invalid/calendar.ics"' ]] || exit 3
-if [[ -e "$ISLAND_TEST_DIR/first-refresh" && ! -e "$ISLAND_TEST_DIR/failed-refresh" ]]; then
-  touch "$ISLAND_TEST_DIR/failed-refresh"
-  exit 22
-fi
-touch "$ISLAND_TEST_DIR/first-refresh"
+echo >> "$ISLAND_TEST_DIR/curl-calls"
+# The second and third downloads fail; the rest succeed.
+calls=$(wc -l < "$ISLAND_TEST_DIR/curl-calls")
+(( calls != 2 && calls != 3 )) || exit 22
 cat "$ISLAND_TEST_DIR/calendar.ics"
 `,
+      },
+      verify: (sandbox) => {
+        // First sync, two failures, the retry that recovers, and the reconnect:
+        // no extra downloads.
+        assert.equal(sandbox.readFile('curl-calls').split('\n').length - 1, 5);
       },
     });
   });
