@@ -495,6 +495,8 @@
   "agenda.manyEvents": "%1 eventos",
   "agenda.syncWarning": "Estado de sincronización: hay problemas",
   "tab.shortcut": "Atajo: %1",
+  "section.changelog": "Novedades",
+  "changelog.version": "Versión %1 · %2",
   "section.reset": "Restaurar valores",
   "presentation.calendarsHidden": "Los calendarios están ocultos en el modo presentación."
 }

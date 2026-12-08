@@ -24,6 +24,7 @@ describe('Settings editors, previews, weather cache, and Omarchy host integratio
   it('loads Alerts, Information, Look, Media and General with named keyboard toggles, honest water hours and a two-click reset', async () => {
     await runQsTest({
       qmlFile: 'settings_pages.qml',
+      env: { ISLAND_VERSION: require('../../manifest.json').version },
       expectMarker: 'ISLAND_SETTINGS_PAGES_OK',
       timeoutMs: 12000,
     });

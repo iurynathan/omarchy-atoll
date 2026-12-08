@@ -1,0 +1,24 @@
+# Changelog
+
+What changed in each Atoll release. The three latest releases also show, in English, Portuguese or Spanish, in **Settings → General → What's new**.
+
+## 1.2.0 · 2026-12-08
+
+- What's new: this list now shows in Settings → General.
+- A calendar that keeps failing to download (a revoked link, for example) is retried after 1, 2, 4 and 8 minutes, then only every 15 minutes, instead of every minute. ([#20](https://github.com/iurynathan/omarchy-atoll/pull/20))
+- While a calendar is about to download, its refresh button stays disabled, and a refresh in that moment no longer downloads it twice. ([#19](https://github.com/iurynathan/omarchy-atoll/pull/19))
+
+## 1.1.1 · 2026-12-08
+
+- A meeting within 5 minutes or in progress stays in the pill ahead of app notifications, so Join no longer disappears. ([#13](https://github.com/iurynathan/omarchy-atoll/pull/13))
+- When a calendar download fails, it retries on its own after about a minute instead of silencing meeting reminders for up to 15 minutes. ([#14](https://github.com/iurynathan/omarchy-atoll/pull/14))
+- Muting the microphone during a call no longer turns call detection off, so “Pause sounds and water during calls” keeps working. ([#15](https://github.com/iurynathan/omarchy-atoll/pull/15))
+- World → Simulate time uses each city's offset at the simulated moment, so times across a daylight saving change are right. ([#17](https://github.com/iurynathan/omarchy-atoll/pull/17))
+
+## 1.1.0 · 2026-12-01
+
+- Google links (Meet, Calendar, Docs, Drive) open in the calendar's account when the calendar has an email, with an option to include the account in copied links. ([#10](https://github.com/iurynathan/omarchy-atoll/pull/10))
+
+## 1.0.0 · 2026-11-30
+
+- First release on the Omarchy plugin marketplace: the pill with time, weather, music and alerts, and the panel with Home, World, Agenda and Water.

@@ -495,6 +495,8 @@
   "agenda.manyEvents": "%1 events",
   "agenda.syncWarning": "Calendar sync status: needs attention",
   "tab.shortcut": "Shortcut: %1",
+  "section.changelog": "What's new",
+  "changelog.version": "Version %1 · %2",
   "section.reset": "Restore defaults",
   "presentation.calendarsHidden": "Calendars are hidden while Presentation mode is on."
 }
