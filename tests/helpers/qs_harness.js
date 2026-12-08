@@ -92,6 +92,21 @@ function createSandbox({ files = {}, mocks = {} } = {}) {
       0,
       `qs exited with status ${proc.status} (signal ${proc.signal}) for ${qmlFile}\n--- qs log ---\n${log}`
     );
+    // Um throw em Timer ou handler do QML não derruba o qs: vira só um aviso
+    // "scene: arquivo.qml[linha:coluna]: <exceção>" no log. Na categoria scene, uma
+    // linha que começa pelo arquivo .qml ou .js e [linha:coluna] é exceção JS
+    // (qualquer tipo, inclusive throw de texto), menos o aviso de binding
+    // "Unable to assign [undefined] to bool". Ciclo de binding ("QML X at ..."),
+    // portal, console.warn e console.error não entram.
+    const plainLog = log.replace(/\x1b\[[0-9;]*m/g, '');
+    const scriptErrors = plainLog
+      .split('\n')
+      .filter((line) =>
+        /^\s*(?:WARN|ERROR) scene: (?:@|file:\/\/)[^[]*\.(?:qml|js)\[-?\d+:-?\d+\]: (?!Unable to assign (?:\[[^\]]+\]|\S+) to \S+\s*$)/.test(line)
+      );
+    if (scriptErrors.length) {
+      assert.fail(`QML script errors logged for ${qmlFile}:\n${scriptErrors.join('\n')}\n--- qs log ---\n${plainLog}`);
+    }
     if (expectMarker) {
       assert.ok(
         log.includes(expectMarker),

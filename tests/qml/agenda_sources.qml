@@ -29,7 +29,9 @@ ShellRoot {
         added++
         return
       }
-      if (agenda.busy || agenda.sources.length !== 10) return
+      // busy não conta os 250 ms do refreshLater antes do curl: espera cada
+      // fonte conectada sair de loading (pronta ou com erro final).
+      if (agenda.busy || agenda.sources.length !== 10 || agenda.sources.some(source => source.connected && source.status === "loading")) return
       if (agenda.events.length !== 360 || agenda.canAdd)
         throw new Error("Source failure or slot limit blocked good feeds")
       if (agenda.sources[9].status !== "fetch-error")
