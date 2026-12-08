@@ -37,13 +37,14 @@ Item {
  property int generation:0
  property int resolveGeneration:0
  property int retryInterval:60000
+ property int retries:0
  property real rangeStart:0
  property real rangeEnd:0
  readonly property bool working:lookup.running||secretWrite.running||fetch.running||dateProbe.running||zoneCheck.running||pendingDates.length>0
  // O download que começa em 250 ms (refreshLater) também ocupa a fonte.
  readonly property bool busy:working||refreshLater.running&&connected&&enabled
  readonly property bool enabled:store.value("agenda_enabled",true)===true
- onEnabledChanged:{generation++;retry.stop();events=[];calendarEvents=[];pendingDates=[];if(!enabled){if(fetch.running)fetch.running=false}else refreshLater.restart()}
+ onEnabledChanged:{generation++;retry.stop();retries=0;events=[];calendarEvents=[];pendingDates=[];if(!enabled){if(fetch.running)fetch.running=false}else refreshLater.restart()}
  readonly property int days:Model.integer(store.value("agenda_days",7),7,1,30)
  onDaysChanged:rebuildLater.restart()
  Component.onCompleted:lookup.running=true
@@ -120,9 +121,12 @@ Item {
  function unresolvedFailed(){pendingDates=[];parsedCalendar=null;failRefresh("timezone-error")}
  Timer { id:refreshLater; interval:250; onTriggered:root.refresh() }
  // Só falha de download tenta de novo cedo: Wi-Fi voltando se resolve em um minuto,
- // calendário inválido ou fuso ausente não, e esperam o ciclo de 15 min.
- Timer { id:retry; interval:root.retryInterval; onTriggered:{if(root.busy)restart();else root.refresh()} }
- Timer { interval:900000; running:root.enabled; repeat:true; onTriggered:root.refresh() }
+ // calendário inválido ou fuso ausente não, e esperam o ciclo de 15 min. Falhas seguidas
+ // (link revogado, por exemplo) esperam 1, 2, 4 e 8 min e depois só o ciclo normal.
+ function retryLater(){if(retries>=4)return;retry.interval=retryInterval*Math.pow(2,retries);retries++;retry.restart()}
+ Timer { id:retry; onTriggered:{if(root.busy)restart();else root.refresh()} }
+ // Com uma nova tentativa agendada, o ciclo normal espera por ela em vez de baixar junto.
+ Timer { interval:900000; running:root.enabled; repeat:true; onTriggered:if(!retry.running)root.refresh() }
  Process {
   id:lookup
   command:["secret-tool","lookup","xdg:schema","atoll","key",root.sourceId]
@@ -140,7 +144,7 @@ Item {
   stdinEnabled:false
   onStarted:{if(root.secretAction==="store"){write(root.pendingSecret+"\n");stdinEnabled=false}}
   onExited:function(code,exitStatus){
-   if(code===0){retry.stop();root.secretUrl=root.secretAction==="store"?root.pendingSecret:"";root.connected=!!root.secretUrl;root.events=[];root.calendarEvents=[];root.parsedCalendar=null;root.lastUpdated=new Date(0);root.refreshError="";root.status=root.connected?"loading":"disconnected";if(root.connected){root.saved();refreshLater.restart()}else root.removed()}
+   if(code===0){retry.stop();root.retries=0;root.secretUrl=root.secretAction==="store"?root.pendingSecret:"";root.connected=!!root.secretUrl;root.events=[];root.calendarEvents=[];root.parsedCalendar=null;root.lastUpdated=new Date(0);root.refreshError="";root.status=root.connected?"loading":"disconnected";if(root.connected){root.saved();refreshLater.restart()}else root.removed()}
    else root.status="keyring-error"
    root.pendingSecret=""
   }
@@ -156,7 +160,7 @@ Item {
   onExited:function(code,exitStatus){
    var raw=result;result=""
    if(requestGeneration!==root.generation)return
-   if(code===0){retry.stop();root.received(raw)}else{root.failRefresh("fetch-error");retry.restart()}
+   if(code===0){retry.stop();root.retries=0;root.received(raw)}else{root.failRefresh("fetch-error");root.retryLater()}
   }
  }
  Process {

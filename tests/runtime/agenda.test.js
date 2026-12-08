@@ -98,6 +98,36 @@ cat "$ISLAND_TEST_DIR/calendar.ics"
     });
   });
 
+  it('spaces out retries while every download fails, then waits for the regular cycle', async () => {
+    await runQsTest({
+      qmlFile: 'agenda_retry_backoff.qml',
+      expectMarker: 'ISLAND_AGENDA_BACKOFF_OK',
+      timeoutMs: 10000,
+      files: { secret: 'https://example.invalid/revoked.ics\n' },
+      mocks: {
+        'secret-tool': `
+case "$1" in
+  lookup) cat "$ISLAND_TEST_DIR/secret" ;;
+  *) exit 2 ;;
+esac
+`,
+        curl: `
+IFS= read -r input
+date +%s%3N >> "$ISLAND_TEST_DIR/curl-calls"
+exit 22
+`,
+      },
+      verify: (sandbox) => {
+        // The first download and four retries, nothing more, each wait about twice the last
+        // (100, 200, 400 and 800 ms plus curl and timer overhead).
+        const times = sandbox.readFile('curl-calls').trim().split('\n').map(Number);
+        assert.equal(times.length, 5, times.join(' '));
+        const gaps = times.slice(1).map((t, i) => t - times[i]);
+        for (let i = 1; i < gaps.length; i++) assert.ok(gaps[i] > gaps[i - 1] * 1.5, `gaps ${gaps.join(', ')}`);
+      },
+    });
+  });
+
   it('manages 10 multi-source slots, isolates broken feeds, deduplicates reminderIds, and never writes URLs to config.json', async () => {
     await runQsTest({
       qmlFile: 'agenda_sources.qml',
