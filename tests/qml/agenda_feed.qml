@@ -6,6 +6,7 @@ ShellRoot {
   property int stage: 0
   property real successfulSync: 0
   property int failures: 0
+  property bool busyChecked: false
 
   QtObject {
     id: config
@@ -17,7 +18,14 @@ ShellRoot {
     store: config
     retryInterval: 300
     onStatusChanged: {
-      if (status === "ready") {
+      if (status === "loading" && stage === 4 && !busyChecked) {
+        // Ao reconectar, o link foi gravado e o download só começa 250 ms depois:
+        // nesse intervalo a fonte já está ocupada.
+        busyChecked = true
+        Qt.callLater(function () {
+          if (!agenda.busy) throw new Error("Feed looked idle before the download started")
+        })
+      } else if (status === "ready") {
         const expectedMs = Number(Quickshell.env("ISLAND_TEST_EXPECTED")) * 1000
         if (events.length !== 1 || Math.abs(events[0].start - expectedMs) > 1000)
           throw new Error("Event/timezone verification failed")
