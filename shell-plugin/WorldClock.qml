@@ -17,6 +17,8 @@ Item {
   property var theme: null
   readonly property color ink: theme ? theme.foreground : Commons.Color.menu.text
   readonly property string family: theme ? theme.family : Style.font.family
+  // Deslocamento da cidade no instante mostrado (targetEpochMs): no horário
+  // simulado ele pode ser outro, se o horário de verão mudar no intervalo.
   property var zoneOffsetMinutes: null
   property date referenceNow: new Date()
 
@@ -31,7 +33,7 @@ Item {
     : ""
   readonly property string relativeLabel: {
     if (zoneOffsetMinutes === null) return ""
-    const localOffset = -referenceNow.getTimezoneOffset()
+    const localOffset = -new Date(targetEpochMs).getTimezoneOffset()
     return Model.formatRelativeOffset(zoneOffsetMinutes - localOffset, root.localLabel)
   }
   readonly property string periodGlyph: computed ? (computed.daytime ? "☀" : "☾") : ""
@@ -49,13 +51,33 @@ Item {
     if (active) refresh()
   }
   onClock24hChanged: referenceNow = new Date()
-  onOffsetMinutesShiftChanged: referenceNow = new Date()
+  onOffsetMinutesShiftChanged: {
+    referenceNow = new Date()
+    if (active) shiftSettled.restart()
+  }
 
+  // Consulta o fuso do horário simulado quando o controle para, não a cada passo.
+  Timer {
+    id: shiftSettled
+    interval: 400
+    onTriggered: {
+      if (probe.running || zoneCheck.running) restart()
+      else root.refresh()
+    }
+  }
+
+  // Com o controle parado, o horário simulado anda com o relógio e pode cruzar a
+  // troca de horário: consulta o fuso de novo quando ele passa para outro minuto.
+  property real probedMinute: NaN
+  readonly property real simulatedMinute: Math.floor(referenceNow.getTime() / 60000) + offsetMinutesShift
   Timer {
     interval: 15000
     repeat: true
     running: root.active
-    onTriggered: root.referenceNow = new Date()
+    onTriggered: {
+      root.referenceNow = new Date()
+      if (root.offsetMinutesShift !== 0 && !shiftSettled.running && root.simulatedMinute !== root.probedMinute) root.refresh()
+    }
   }
   Timer {
     interval: 300000
@@ -74,7 +96,8 @@ Item {
   }
   Process {
     id: probe
-    command: ["env", "TZ=" + root.zone, "date", "+%z"]
+    command: ["env", "TZ=" + root.zone, "date", "--date=@" + Math.floor(root.targetEpochMs / 1000), "+%z"]
+    onStarted: root.probedMinute = root.simulatedMinute
     stdout: StdioCollector {
       onStreamFinished: {
         root.zoneOffsetMinutes = Model.parseZoneOffset(text.trim())
