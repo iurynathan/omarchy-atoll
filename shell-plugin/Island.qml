@@ -78,8 +78,8 @@ BarWidget {
   onTrackPreviewAllowedChanged:if(!trackPreviewAllowed){trackNotice=null;peekTimer.stop()}
   readonly property var serviceNotice: !doNotDisturb&&sharedService ? sharedService.alert : null
   readonly property var noticeData: presenting ? {kind:"presentation",title:strings.t("presentation.active")}
-    : serviceNotice&&serviceNotice.kind!=="water" ? serviceNotice
-    : meetingNotice || serviceNotice || (trackPreviewAllowed ? trackNotice : null) || focusNotice
+    : Model.pillNotice(serviceNotice, !!(sharedService&&sharedService.testNotice), meetingNotice,
+        trackPreviewAllowed ? trackNotice : null, focusNotice)
   onNoticeDataChanged:if(noticeData)retainedNotice=noticeData
   onPresentingChanged:{
     trackNotice=null
