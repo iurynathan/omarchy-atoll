@@ -91,6 +91,16 @@ function trackPreviewAllowed(data,quiet) {
   return (data.peek_on_track===undefined||data.peek_on_track===true)&&(!quiet||data.peek_in_dnd===true)
 }
 
+// Aviso mostrado na pílula. Os avisos do serviço (notificação, fim do foco) passam à frente da
+// reunião calma; a reunião a até 5 min ou em andamento fica na frente deles, para não esconder
+// o Entrar. O aviso de teste das Configurações (inclusive o de água) continua imediato, e a água
+// de verdade fica atrás da reunião.
+function pillNotice(service, testing, meeting, track, focus) {
+  var urgentMeeting=!!meeting&&meeting.level!=="calm"
+  if(service&&(testing||(service.kind!=="water"&&!urgentMeeting)))return service
+  return meeting||service||track||focus||null
+}
+
 // Contraste WCAG entre duas cores com canais 0..1 ({r,g,b}, como color do QML).
 function luminance(color) {
   const channel = v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)

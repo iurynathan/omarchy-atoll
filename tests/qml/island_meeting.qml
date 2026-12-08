@@ -50,6 +50,7 @@ ShellRoot {
     property bool doNotDisturb: false
     property bool waterAlert: false
     property var alert: null
+    property var testNotice: null
     property var cava: ({ levels: [0, 0, 0, 0, 0] })
     function setPresentation(value) { presenting = value }
   }
@@ -81,6 +82,13 @@ ShellRoot {
     Island.Island { id: peer; bar: host; visible: false }
   }
 
+  // Um erro lançado num Timer só vira aviso no log do qs; a falha guardada impede o marcador final.
+  property string failure: ""
+  function fail(message) {
+    if (!failure) failure = message
+    throw new Error(message)
+  }
+
   function find(item, name) {
     if (!item) return null
     if (item.objectName === name) return item
@@ -98,18 +106,18 @@ ShellRoot {
     running: true
     onTriggered: {
       if (service.widgets.length !== 2 || peer.config !== widget.config || peer.weather !== widget.weather)
-        throw new Error("Widget instances did not share the service state")
+        fail("Widget instances did not share the service state")
       const surface = find(widget, "islandPillBackground")
       const pill = surface.parent
       if (surface.visible || !Qt.colorEqual(pill.foreground, host.barForeground))
-        throw new Error("The default pill did not inherit the host bar")
+        fail("The default pill did not inherit the host bar")
       host.barForeground = "#aabbcc"
       if (!Qt.colorEqual(pill.foreground, host.barForeground))
-        throw new Error("The pill did not track the live bar foreground")
+        fail("The pill did not track the live bar foreground")
       if (widget.noticeData.kind !== "meeting" || widget.noticeData.title !== "Meeting in 8 min")
-        throw new Error("Wrong countdown")
+        fail("Wrong countdown")
       if (widget.noticeData.level !== "calm" || find(widget, "islandNoticeLevel").opacity !== 0)
-        throw new Error("A meeting 8 min away should keep the calm pill")
+        fail("A meeting 8 min away should keep the calm pill")
     }
   }
 
@@ -128,29 +136,43 @@ ShellRoot {
       const expanded = find(widget, "islandExpanded")
       const agenda = find(expanded, "islandAgenda")
       if (!agenda.visible || !agenda.details || agenda.details.id !== fixture.event.id)
-        throw new Error("Countdown failed to open its event")
+        fail("Countdown failed to open its event")
       service.alert = { kind: "notification", title: "Private notification" }
       const button = find(expanded, "islandPresentationButton")
       button.clicked()
       if (agenda.visible || widget.noticeData.kind !== "presentation" || widget.retainedNotice.title !== "Presentation mode")
-        throw new Error("Presentation leaked event or notification")
+        fail("Presentation leaked event or notification")
       button.clicked()
       if (widget.presenting || widget.noticeData.kind !== "notification")
-        throw new Error("Presentation did not restore normal mode")
+        fail("Presentation did not restore normal mode")
+      // A reunião a até 5 min ou em andamento não some atrás de uma notificação comum.
+      fixture.starts = Date.now() + 170000
+      if (widget.noticeData.kind !== "meeting" || widget.noticeData.level !== "attention" || widget.noticeData.actionKind !== "join")
+        fail("A notification hid the meeting starting in 3 min: " + JSON.stringify(widget.noticeData))
+      fixture.starts = Date.now() - 60000
+      if (widget.noticeData.kind !== "meeting" || widget.noticeData.level !== "now" || widget.noticeData.actionKind !== "join")
+        fail("A notification hid the ongoing meeting: " + JSON.stringify(widget.noticeData))
+      // O aviso de teste pedido nas Configurações aparece na hora.
+      service.testNotice = { kind: "notification", title: "Test notification" }
+      service.alert = service.testNotice
+      if (widget.noticeData.title !== "Test notification")
+        fail("The settings test notice waited behind the meeting")
+      service.testNotice = null
+      fixture.starts = Date.now() + 470000
       service.alert = null
       service.doNotDisturb = true
-      if (widget.meetingNotice !== null) throw new Error("DND exposed the countdown")
+      if (widget.meetingNotice !== null) fail("DND exposed the countdown")
       service.doNotDisturb = false
       host.position = "bottom"
       const card = find(expanded, "islandExpandedCard")
       if (card.y <= 0 || card.y + card.height >= expanded.height - host.barSize)
-        throw new Error("Bottom bar did not open upwards")
+        fail("Bottom bar did not open upwards")
       host.position = "right"
       host.vertical = true
       if (card.x + card.width >= expanded.width - host.barSize || !find(widget, "islandCompactPill").visible)
-        throw new Error("Right bar did not open inwards or show compact content")
+        fail("Right bar did not open inwards or show compact content")
       host.position = "left"
-      if (card.x <= host.barSize) throw new Error("Left bar did not open inwards")
+      if (card.x <= host.barSize) fail("Left bar did not open inwards")
       host.vertical = false
       host.position = "top"
       widget.openExpanded("home")
@@ -166,7 +188,7 @@ ShellRoot {
       const date = new Date(fixture.event.start)
       if (agenda.month !== date.getMonth()) agenda.changeMonth(1)
       const day = find(expanded, "homeDay" + date.getDate())
-      if (!day || !day.marked) throw new Error("Event missing on Home calendar")
+      if (!day || !day.marked) fail("Event missing on Home calendar")
       day.activated()
       verifyDay.start()
     }
@@ -183,10 +205,11 @@ ShellRoot {
       if (!agenda.visible && ++attempts < 20) return
       if (!agenda.visible || agenda.listed.length !== 1 || agenda.listed[0].id !== fixture.event.id
           || new Date(agenda.selected).getDate() !== new Date(fixture.event.start).getDate()) {
-        throw new Error("Home day selection failed")
+        fail("Home day selection failed")
       }
       stop()
-      console.log("ISLAND_MEETING_OK")
+      if (failure) console.log("ISLAND_MEETING_FAILED: " + failure)
+      else console.log("ISLAND_MEETING_OK")
       Qt.quit()
     }
   }

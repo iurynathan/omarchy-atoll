@@ -121,6 +121,36 @@ describe('IslandModel track time, visible layout, forecasts, and track peek poli
     assert.equal(model.trackPreviewAllowed({ peek_on_track: 'yes', peek_in_dnd: true }, true), false);
   });
 
+  it('keeps an imminent or ongoing meeting ahead of app notifications in the pill', () => {
+    const notification = { kind: 'notification', title: 'Chat' };
+    const focusDone = { kind: 'focusDone', title: 'Focus done' };
+    const water = { kind: 'water', title: 'Water' };
+    const track = { kind: 'track', title: 'Song' };
+    const focus = { kind: 'focus', title: 'Focus' };
+    const meeting = (level) => ({ kind: 'meeting', level, actionKind: 'join' });
+
+    // Reunião a até 5 min ou em andamento fica na frente da notificação e do fim do foco.
+    assert.equal(model.pillNotice(notification, false, meeting('attention'), track, focus).kind, 'meeting');
+    assert.equal(model.pillNotice(notification, false, meeting('now'), null, null).actionKind, 'join');
+    assert.equal(model.pillNotice(focusDone, false, meeting('now'), null, null).kind, 'meeting');
+    // Reunião calma: a notificação aparece primeiro, como antes, e a reunião volta quando ela expira.
+    assert.equal(model.pillNotice(notification, false, meeting('calm'), null, null), notification);
+    assert.equal(model.pillNotice(null, false, meeting('calm'), null, null).kind, 'meeting');
+    // O aviso de teste pedido nas Configurações aparece na hora, mesmo com reunião em andamento.
+    const sample = { kind: 'notification', title: 'Test' };
+    assert.equal(model.pillNotice(sample, true, meeting('now'), null, null), sample);
+    const waterSample = { kind: 'water', title: 'Test water' };
+    assert.equal(model.pillNotice(waterSample, true, meeting('now'), null, null), waterSample);
+    // Água fica atrás de qualquer reunião.
+    assert.equal(model.pillNotice(water, false, meeting('calm'), null, null).kind, 'meeting');
+    // Sem reunião, a ordem continua: serviço, música, foco.
+    assert.equal(model.pillNotice(notification, false, null, track, focus), notification);
+    assert.equal(model.pillNotice(water, false, null, track, focus), water);
+    assert.equal(model.pillNotice(null, false, null, track, focus), track);
+    assert.equal(model.pillNotice(null, false, null, null, focus), focus);
+    assert.equal(model.pillNotice(null, false, null, null, null), null);
+  });
+
   it('picks the readable text color for a solid pill fill', () => {
     const hex = (h) => ({ r: parseInt(h.slice(1, 3), 16) / 255, g: parseInt(h.slice(3, 5), 16) / 255, b: parseInt(h.slice(5, 7), 16) / 255 });
     assert.ok(Math.abs(model.contrast(hex('#000000'), hex('#ffffff')) - 21) < 0.01);
