@@ -1,0 +1,89 @@
+.pragma library
+
+// Novidades de cada versão, da mais nova para a mais antiga. É a fonte do que
+// Configurações → Geral → Novidades mostra; o CHANGELOG.md da raiz repete o texto
+// em inglês, e um teste confere que as versões batem com ele e com o manifest.
+var releases = [
+  {
+    version: "1.2.0",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "What's new: this list now shows in Settings → General.",
+        "A calendar that keeps failing to download (a revoked link, for example) is retried after 1, 2, 4 and 8 minutes, then only every 15 minutes, instead of every minute.",
+        "While a calendar is about to download, its refresh button stays disabled, and a refresh in that moment no longer downloads it twice."
+      ],
+      pt: [
+        "Novidades: esta lista agora aparece em Configurações → Geral.",
+        "Uma agenda que continua falhando ao baixar (um link revogado, por exemplo) é tentada de novo depois de 1, 2, 4 e 8 minutos e, depois, só a cada 15 minutos, em vez de a cada minuto.",
+        "Enquanto uma agenda está para baixar, o botão de atualizar fica desabilitado, e atualizar nesse momento não baixa mais duas vezes."
+      ],
+      es: [
+        "Novedades: esta lista ahora aparece en Configuración → General.",
+        "Un calendario que sigue fallando al descargarse (un enlace revocado, por ejemplo) se reintenta tras 1, 2, 4 y 8 minutos y, después, solo cada 15 minutos, en lugar de cada minuto.",
+        "Mientras un calendario está por descargarse, su botón de actualizar queda desactivado, y actualizar en ese momento ya no lo descarga dos veces."
+      ]
+    }
+  },
+  {
+    version: "1.1.1",
+    date: "2026-12-08",
+    items: {
+      en: [
+        "A meeting within 5 minutes or in progress stays in the pill ahead of app notifications, so Join no longer disappears.",
+        "When a calendar download fails, it retries on its own after about a minute instead of silencing meeting reminders for up to 15 minutes.",
+        "Muting the microphone during a call no longer turns call detection off, so “Pause sounds and water during calls” keeps working.",
+        "World → Simulate time uses each city's offset at the simulated moment, so times across a daylight saving change are right."
+      ],
+      pt: [
+        "Uma reunião a até 5 minutos ou em andamento fica na pílula na frente das notificações de apps, e o Entrar não some mais.",
+        "Quando o download de uma agenda falha, ela tenta de novo sozinha em cerca de um minuto, em vez de calar os avisos de reunião por até 15 minutos.",
+        "Mutar o microfone durante uma chamada não desliga mais a detecção de chamada, e “Pausar sons e água durante chamadas” continua valendo.",
+        "Mundo → Simular horário usa o fuso de cada cidade no horário simulado, e as horas ficam certas perto da troca de horário de verão."
+      ],
+      es: [
+        "Una reunión que empieza en los próximos 5 minutos o que ya está en curso queda en la píldora por delante de las notificaciones de apps, y Unirse ya no desaparece.",
+        "Cuando falla la descarga de un calendario, se reintenta sola en un minuto aproximadamente, en lugar de silenciar los avisos de reunión hasta 15 minutos.",
+        "Silenciar el micrófono durante una llamada ya no apaga la detección de llamada, y “Pausar sonidos y agua durante llamadas” sigue funcionando.",
+        "Mundo → Simular hora usa la zona horaria de cada ciudad en el momento simulado, y las horas son correctas cerca del cambio de horario de verano."
+      ]
+    }
+  },
+  {
+    version: "1.1.0",
+    date: "2026-12-01",
+    items: {
+      en: [
+        "Google links (Meet, Calendar, Docs, Drive) open in the calendar's account when the calendar has an email, with an option to include the account in copied links."
+      ],
+      pt: [
+        "Links do Google (Meet, Agenda, Docs, Drive) abrem na conta da agenda quando ela tem um e-mail, com opção de incluir a conta nos links copiados."
+      ],
+      es: [
+        "Los enlaces de Google (Meet, Calendar, Docs, Drive) se abren en la cuenta del calendario cuando tiene un correo, con opción de incluir la cuenta en los enlaces copiados."
+      ]
+    }
+  },
+  {
+    version: "1.0.0",
+    date: "2026-11-30",
+    items: {
+      en: [
+        "First release on the Omarchy plugin marketplace: the pill with time, weather, music and alerts, and the panel with Home, World, Agenda and Water."
+      ],
+      pt: [
+        "Primeira versão no marketplace de plugins do Omarchy: a pílula com hora, clima, música e avisos, e o painel com Início, Mundo, Agenda e Água."
+      ],
+      es: [
+        "Primera versión en el marketplace de plugins de Omarchy: la píldora con hora, clima, música y avisos, y el panel con Inicio, Mundo, Agenda y Agua."
+      ]
+    }
+  }
+]
+
+// Itens no idioma pedido, com o inglês quando faltar a tradução.
+function entries(language, count) {
+  return releases.slice(0, count).map(function(release) {
+    return { version: release.version, date: release.date, items: release.items[language] || release.items.en }
+  })
+}

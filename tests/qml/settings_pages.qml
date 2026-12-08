@@ -74,6 +74,15 @@ ShellRoot {
       store.set("water_end_h", 22)
       if (!find(alerts, item => item.value === 20 && item.to === 21)) throw new Error("Valid window lost its coupled limits")
 
+      // Novidades: a versão mais nova aparece primeiro, com os itens dela.
+      const news = find(general, item => item.objectName === "settingsChangelog")
+      if (!news) throw new Error("What's new section missing")
+      const heading = find(news, item => item.objectName === "settingsChangelogVersion")
+      if (!heading || heading.text.indexOf("Version " + Quickshell.env("ISLAND_VERSION") + " · ") !== 0)
+        throw new Error("What's new does not start at the current version: " + (heading ? heading.text : "none"))
+      if (!find(news, item => typeof item.text === "string" && item.text === "•"))
+        throw new Error("What's new has no items")
+
       // Redefinir tudo pede dois cliques e mantém os calendários.
       store.set("agenda_sources", { work: { name: "Work" } })
       const reset = find(general, item => item.objectName === "settingsResetAll")

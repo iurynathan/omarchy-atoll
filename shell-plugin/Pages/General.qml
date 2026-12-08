@@ -3,6 +3,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import ".."
+import "../Changelog.js" as Changelog
 
 // Geral: como o painel abre (com miniatura de cada animação), hover e posição.
 Column {
@@ -143,6 +144,46 @@ Column {
           { value: "es", label: "Español" }
         ]
         onChanged: function(v) { root.store.set("language", v) }
+      }
+    }
+  }
+
+  // Novidades das últimas versões, no idioma do painel (Changelog.js).
+  SettingSection {
+    objectName: "settingsChangelog"
+    title: root.strings.t("section.changelog")
+
+    Repeater {
+      model: Changelog.entries(root.strings.language, 3)
+      delegate: Column {
+        required property var modelData
+        required property int index
+        spacing: Style.spacing.xs
+        topPadding: index === 0 ? Style.spacing.md : Style.spacing.xl
+        bottomPadding: Style.spacing.md
+        PanelText {
+          objectName: "settingsChangelogVersion"
+          width: parent.width
+          font.bold: true
+          text: root.strings.t("changelog.version").arg(modelData.version).arg(modelData.date)
+        }
+        Repeater {
+          model: modelData.items
+          // Marcador à parte, para as linhas quebradas ficarem alinhadas ao texto.
+          delegate: Row {
+            required property string modelData
+            width: parent.width
+            leftPadding: Style.spacing.lg
+            spacing: Style.spacing.md
+            PanelText { id: bullet; text: "•"; font.pixelSize: Style.font.bodySmall; color: Qt.darker(Commons.Color.menu.text, 1.15) }
+            PanelText {
+              width: parent.width - parent.leftPadding - bullet.width - parent.spacing
+              color: Qt.darker(Commons.Color.menu.text, 1.15)
+              font.pixelSize: Style.font.bodySmall
+              text: modelData
+            }
+          }
+        }
       }
     }
   }
