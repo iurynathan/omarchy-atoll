@@ -182,7 +182,7 @@ ShellRoot {
         const meet = "https://meet.google.com/abc-defg-hij"
         // O destaque vem só da fonte "work" (sem e-mail); a conta vem da cópia do mesmo evento em outra fonte.
         const shared = { uid: "shared-one", reminderId: "shared-one" }
-        const twin = Object.assign({}, original[0], shared, { id: "one-twin", sourceId: "personal", account: "me@example.com", copyAccount: true })
+        const twin = Object.assign({}, original[0], shared, { id: "one-twin", sourceId: "personal", account: "me@example.com", openAccount: true, copyAccount: true })
         backend.events = [Object.assign({}, original[0], shared), twin].concat(original.slice(1))
         copyButton.clicked()
         if (!view.copiedWithAccount || copyButton.text !== "Copied with account"

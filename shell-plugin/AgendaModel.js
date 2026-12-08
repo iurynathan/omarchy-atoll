@@ -25,7 +25,7 @@ function combine(events){
  var byKey=new Map(),result=[]
  for(var event of events){
   var key=presentationKey(event),existing=byKey.get(key)
-  var origin={id:event.sourceId,name:event.sourceName,account:event.account,copyAccount:event.copyAccount===true,color:event.sourceColor}
+  var origin={id:event.sourceId,name:event.sourceName,account:event.account,openAccount:event.openAccount===true,copyAccount:event.copyAccount===true,color:event.sourceColor}
   if(existing){
    if(!existing.origins.some(source => source.id===origin.id))existing.origins.push(origin)
   }else{
@@ -38,9 +38,10 @@ function combine(events){
 }
 
 // O Google abre o link na conta indicada por authuser=<e-mail>, seja qual for
-// a ordem de login no navegador. Só vale para hosts do Google e quando a conta
-// da fonte é um e-mail; ao copiar, só se a fonte pedir (o link pode ir para
-// outra pessoa).
+// a ordem de login no navegador. Só vale para hosts do Google, quando a conta
+// da fonte é um e-mail e a fonte pediu para abrir nela (openAccount; o campo
+// Conta também serve só de rótulo). Ao copiar, só se a fonte também pedir
+// (copyAccount), porque o link pode ir para outra pessoa.
 var GOOGLE_HOST=/^(?:meet|calendar|docs|drive)\.google\.com$/i
 var EMAIL=(function(){
  var local="[a-z0-9!#$%&'*+/=?^_`{|}~-]+",label="[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
@@ -65,16 +66,18 @@ function withGoogleAccount(url,email){
  var result=parts[1]+(params.length?"?"+params.join("&"):"")+(parts[4]||"")
  return result.length<=2048?result:url
 }
-// Conta da primeira origem com e-mail. Um evento de uma só fonte (destaque,
-// pílula, Início) busca as origens equivalentes em `events`, como nos detalhes.
-// Abrir: com e-mail, abre nessa conta; sem e-mail, o link fica como veio.
-// Copiar: só leva a conta se a fonte pedir; senão sai sem authuser.
+// Conta da primeira origem que pediu para abrir no e-mail dela. Um evento de
+// uma só fonte (destaque, pílula, Início) busca as origens equivalentes em
+// `events`, como nos detalhes.
+// Abrir: com essa origem, abre na conta dela; sem ela, o link fica como veio.
+// Copiar: só leva a conta se a origem também pedir; senão sai sem authuser.
+function opensInAccount(source){return source.openAccount===true&&!!accountEmail(source.account)}
 function accountLink(event,url,copying,events){
  if(!url||!event)return url
- var origin=(event.origins||[event]).find(source => accountEmail(source.account))
+ var origin=(event.origins||[event]).find(opensInAccount)
  if(!origin&&!event.origins&&event.uid&&events){
   var key=presentationKey(event)
-  origin=events.find(item => item.uid===event.uid&&accountEmail(item.account)&&presentationKey(item)===key)
+  origin=events.find(item => item.uid===event.uid&&opensInAccount(item)&&presentationKey(item)===key)
  }
  var email=origin&&(!copying||origin.copyAccount===true)?accountEmail(origin.account):""
  return email||copying?withGoogleAccount(url,email):url

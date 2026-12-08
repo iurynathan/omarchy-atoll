@@ -47,9 +47,9 @@ describe('AgendaModel grouping, countdown, deduplication, and due events', () =>
     assert.equal(agenda.dueEvent([allDay], now, 10, {}), null);
   });
 
-  it('adds the Google authuser only for Google hosts and email accounts, and on copy only when the source opts in', () => {
+  it('adds the Google authuser only for Google hosts and email accounts the source opted into, and on copy only when it also opts in', () => {
     const meet = 'https://meet.google.com/abc-defg-hij';
-    const mine = { account: 'me+work@example.com' };
+    const mine = { account: 'me+work@example.com', openAccount: true };
     const withMine = `${meet}?authuser=me%2Bwork%40example.com`;
     assert.equal(agenda.accountEmail(' me@example.com '), 'me@example.com');
     assert.equal(agenda.accountEmail("o'brien@example.co.uk"), "o'brien@example.co.uk");
@@ -63,6 +63,12 @@ describe('AgendaModel grouping, countdown, deduplication, and due events', () =>
     assert.equal(agenda.accountLink({ account: 'Work' }, `${meet}?authuser=1`, false), `${meet}?authuser=1`);
     assert.equal(agenda.accountLink(null, meet, false), meet);
     assert.equal(agenda.accountLink(mine, '', false), '');
+    // Sem a opção de abrir na conta, um e-mail salvo é só rótulo: nada vai para o Google.
+    const label = { account: 'me+work@example.com' };
+    assert.equal(agenda.accountLink(label, meet, false), meet);
+    assert.equal(agenda.accountLink(label, `${meet}?authuser=1`, false), `${meet}?authuser=1`);
+    assert.equal(agenda.accountLink({ ...label, copyAccount: true }, meet, true), meet);
+    assert.equal(agenda.accountLink({ ...label, openAccount: 'true' }, meet, false), meet);
     // Copiar: sem a opção, nunca leva authuser, nem o que já veio no link.
     assert.equal(agenda.accountLink(mine, meet, true), meet);
     assert.equal(agenda.accountLink(mine, `${meet}?authuser=me%40example.com`, true), meet);
@@ -71,7 +77,7 @@ describe('AgendaModel grouping, countdown, deduplication, and due events', () =>
     assert.equal(agenda.hasAccount(withMine), true);
     assert.equal(agenda.hasAccount(meet), false);
     assert.equal(agenda.hasAccount('https://zoom.us/j/1?authuser=1'), false);
-    assert.equal(agenda.accountLink({ account: "o'brien@example.com" }, meet, false), `${meet}?authuser=o%27brien%40example.com`);
+    assert.equal(agenda.accountLink({ account: "o'brien@example.com", openAccount: true }, meet, false), `${meet}?authuser=o%27brien%40example.com`);
 
     assert.equal(agenda.withGoogleAccount('https://calendar.google.com/calendar/event?eid=x#top', 'me@example.com'),
       'https://calendar.google.com/calendar/event?eid=x&authuser=me%40example.com#top');
@@ -85,9 +91,12 @@ describe('AgendaModel grouping, countdown, deduplication, and due events', () =>
     for (const other of ['https://zoom.us/j/1', 'https://teams.microsoft.com/l/meetup-join/1', 'https://meet.google.com.evil.example/x', 'https://evil.example/?u=https://meet.google.com/x'])
       assert.equal(agenda.withGoogleAccount(other, 'me@example.com'), other);
 
-    // Evento em duas fontes: vale a primeira com e-mail, mesmo partindo do evento de uma só fonte.
+    // Evento em duas fontes: vale a primeira que pediu para abrir na conta, mesmo partindo do evento de uma só fonte.
     const fromOrg = { ...next, uid: 'u', reminderId: 'u', sourceId: 'a', account: 'Org' };
-    const fromMe = { ...next, uid: 'u', reminderId: 'u', sourceId: 'b', account: 'me@example.com', copyAccount: true };
+    const fromMe = { ...next, uid: 'u', reminderId: 'u', sourceId: 'b', account: 'me@example.com', openAccount: true, copyAccount: true };
+    const fromLabel = { ...next, uid: 'u', reminderId: 'u', sourceId: 'c', account: 'other@example.com' };
+    assert.equal(agenda.accountLink(agenda.combine([fromLabel, fromMe])[0], meet, false), `${meet}?authuser=me%40example.com`);
+    assert.equal(agenda.accountLink(fromOrg, meet, false, [fromOrg, fromLabel]), meet);
     assert.equal(agenda.accountLink(agenda.combine([fromOrg, fromMe])[0], meet, true), `${meet}?authuser=me%40example.com`);
     assert.equal(agenda.accountLink(fromOrg, meet, true, [fromOrg, fromMe]), `${meet}?authuser=me%40example.com`);
     assert.equal(agenda.accountLink(fromOrg, meet, false), meet);
