@@ -281,7 +281,7 @@ Item {
     slot:source.sourceId, status:source.status, issues:source.issues, stale:source.stale
    })))
   }
-  function status():string{return JSON.stringify({playing:root.playing,cavaAvailable:cava.available,cavaError:cava.error,levels:cava.levels,notificationsError:notifications.error,agendaStatus:agenda.status,waterAlert:root.waterAlert,waterDue:root.waterDue,quiet:root.quiet,doNotDisturb:root.doNotDisturb,manualWater:root.manualWaterUntil>root.now.getTime(),focusing:root.focusing,focusRemainingSec:root.focusRemainingSec,inCall:root.inCall,screenSharing:contextMonitor.screenSharing,autoPresenting:root.autoPresenting})}
+  function status():string{return JSON.stringify({playing:root.playing,cavaAvailable:cava.available,cavaError:cava.error,levels:cava.levels,notificationsError:notifications.error,agendaStatus:agenda.status,waterAlert:root.waterAlert,waterDue:root.waterDue,quiet:root.quiet,doNotDisturb:root.doNotDisturb,manualWater:root.manualWaterUntil>root.now.getTime(),focusing:root.focusing,focusRemainingSec:root.focusRemainingSec,inCall:root.inCall,micMuted:contextMonitor.micMuted,screenSharing:contextMonitor.screenSharing,autoPresenting:root.autoPresenting})}
  }
  function installCava(){installer.running=true}
  Timer { interval:1000; running:true; repeat:true; onTriggered:root.tick() }
