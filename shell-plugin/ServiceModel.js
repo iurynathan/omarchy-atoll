@@ -20,6 +20,16 @@ function levels(line) {
   if(values.some(function(v){return !Number.isInteger(v)||v<0||v>100}))return null
   return values.map(function(v){return v/100})
 }
+// Um stream de captura visível conta como chamada mesmo com o microfone mudo;
+// o mudo da fonte padrão vem à parte, sem desligar a chamada.
+function capture(source, nodes, hidden) {
+  var active=false
+  for(var i=0;i<nodes.length&&!active;i++){
+    var node=nodes[i]
+    active=!!(node&&node.isStream&&node.isSink===false&&node.audio&&!hidden(String(node.name||"")))
+  }
+  return {active:active,muted:!!(source&&source.audio&&source.audio.muted)}
+}
 function nextWater(now, state, cfg, sessionStart) {
   if(cfg.water_enabled===false)return null
   var goal=integer(cfg.water_goal_ml,2000,250,8000)

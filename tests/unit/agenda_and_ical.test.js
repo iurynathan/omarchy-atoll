@@ -259,3 +259,33 @@ describe('ServiceModel URL normalization, notifications, EQ levels, and hydratio
     assert.equal(service.nextWater(new Date(2026, 10, 16, 7), { consumed: 0, anchor: day }, {}, 0), null);
   });
 });
+
+describe('ServiceModel call detection', () => {
+  const hidden = (name) => name === 'atoll-level-meter';
+  const source = (muted) => ({ audio: { muted } });
+  const stream = (name, extra = {}) => ({ name, isStream: true, isSink: false, audio: { muted: false }, ...extra });
+  const capture = (src, nodes) => ({ ...service.capture(src, nodes, hidden) });
+
+  it('keeps the call active while the default microphone is muted and unmuted', () => {
+    const call = [stream('Firefox')];
+    assert.deepEqual(capture(source(false), call), { active: true, muted: false });
+    assert.deepEqual(capture(source(true), call), { active: true, muted: true });
+    assert.deepEqual(capture(source(false), call), { active: true, muted: false });
+    assert.deepEqual(capture(source(true), [stream('Firefox', { audio: { muted: true } })]), { active: true, muted: true });
+    assert.deepEqual(capture(null, call), { active: true, muted: false });
+  });
+
+  it('reports no call without a visible capture stream, muted or not', () => {
+    const ignored = [
+      null,
+      stream('atoll-level-meter'),
+      stream('Spotify', { isSink: true }),
+      stream('alsa_input.usb-mic', { isStream: false }),
+      stream('Video', { audio: null }),
+    ];
+    for (const muted of [false, true]) {
+      assert.deepEqual(capture(source(muted), []), { active: false, muted });
+      assert.deepEqual(capture(source(muted), ignored), { active: false, muted });
+    }
+  });
+});

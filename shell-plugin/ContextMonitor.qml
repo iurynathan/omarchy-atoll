@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import qs.Commons
+import "ServiceModel.js" as Model
 
 Item {
   id: root
@@ -20,19 +21,11 @@ Item {
     return names
   }
 
-  readonly property bool micActive: {
-    const source = Pipewire.defaultAudioSource
-    if (source && source.audio && source.audio.muted) return false
-    for (let i = 0; i < nodes.length; i++) {
-      const node = nodes[i]
-      if (!node || !node.isStream || node.isSink !== false || node.audio?.muted) continue
-      const name = String(node.name || "")
-      if (!node.audio) continue
-      if (AudioNodes.isShellLevelMeter(name) || AudioNodes.platformHides(name, nodeNames)) continue
-      return true
-    }
-    return false
-  }
+  readonly property var capture: Model.capture(Pipewire.defaultAudioSource, nodes, function(name) {
+    return AudioNodes.isShellLevelMeter(name) || AudioNodes.platformHides(name, nodeNames)
+  })
+  readonly property bool micActive: capture.active
+  readonly property bool micMuted: capture.muted
 
   readonly property bool portalSharing: {
     for (let i = 0; i < nodes.length; i++) {
