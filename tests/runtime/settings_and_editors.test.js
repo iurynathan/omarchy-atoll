@@ -79,6 +79,23 @@ describe('Settings editors, previews, weather cache, and Omarchy host integratio
     }
   });
 
+  it('simulates World times with the offset of the simulated instant, one date call per settled move', async () => {
+    await runQsTest({
+      qmlFile: 'world_clock.qml',
+      expectMarker: 'ISLAND_WORLD_CLOCK_OK',
+      timeoutMs: 10000,
+      // Berlim troca de horário junto com Londres: o rótulo relativo fica -1h dos dois lados.
+      env: { TZ: 'Europe/Berlin' },
+      mocks: { date: 'printf "%s\\n" "$*" >> "$ISLAND_TEST_DIR/date.log"\nexec /usr/bin/date "$@"' },
+      verify: (sandbox) => {
+        const calls = sandbox.readFile('date.log').trim().split('\n');
+        // London: now, after the change and before it; Kolkata: now and after; Tokyo: now only.
+        assert.equal(calls.length, 6, calls.join('\n'));
+        assert.equal(calls.filter((c) => c.startsWith('--date=@1774752')).length, 2, calls.join('\n'));
+      },
+    });
+  });
+
   it('migrates legacy world clocks, previews live timezone offsets, renames, cancels, and persists JSON array', async () => {
     await runQsTest({
       qmlFile: 'world_editor.qml',
