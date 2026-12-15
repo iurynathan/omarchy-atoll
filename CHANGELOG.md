@@ -2,6 +2,11 @@
 
 What changed in each Atoll release. The three latest releases also show, in English, Portuguese or Spanish, in **Settings → General → What's new**.
 
+## 1.3.1 · 2026-12-15
+
+- A calendar no longer shows “No iCal calendar connected” for good when the system keyring is still locked as the shell starts. A keyring error now says so, and a saved calendar that is not found is looked up again after 1, 2, 4 and 8 minutes, then every 15 minutes, so it connects once the keyring unlocks. ([#24](https://github.com/iurynathan/omarchy-atoll/pull/24))
+- Settings open without an error on Omarchy 4.6.1, and the keyboard works in them again (Esc, arrows). ([#24](https://github.com/iurynathan/omarchy-atoll/pull/24))
+
 ## 1.3.0 · 2026-12-08
 
 - Google links open in a calendar's account only after you turn on “Open Google links in this account” for that calendar in Settings → Alerts. Until then, an email saved as the account is only a label and is not sent to Google; copying links with the account needs it on too. ([#22](https://github.com/iurynathan/omarchy-atoll/pull/22))

@@ -30,6 +30,14 @@ describe('Settings editors, previews, weather cache, and Omarchy host integratio
     });
   });
 
+  it('opens Settings from the pill payload without writing the read-only overlay screen', async () => {
+    await runQsTest({
+      qmlFile: 'settings_open.qml',
+      expectMarker: 'ISLAND_SETTINGS_OPEN_OK',
+      timeoutMs: 10000,
+    });
+  });
+
   it('renders PillDemo shared preview scenarios and hidden piece selection with zero config writes', async () => {
     await runQsTest({
       qmlFile: 'preview.qml',

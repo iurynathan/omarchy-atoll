@@ -5,6 +5,24 @@
 // em inglês, e um teste confere que as versões batem com ele e com o manifest.
 var releases = [
   {
+    version: "1.3.1",
+    date: "2026-12-15",
+    items: {
+      en: [
+        "A calendar no longer shows “No iCal calendar connected” for good when the system keyring is still locked as the shell starts. A keyring error now says so, and a saved calendar that is not found is looked up again after 1, 2, 4 and 8 minutes, then every 15 minutes, so it connects once the keyring unlocks.",
+        "Settings open without an error on Omarchy 4.6.1, and the keyboard works in them again (Esc, arrows)."
+      ],
+      pt: [
+        "Uma agenda não fica mais em “Nenhum calendário iCal conectado” para sempre quando o chaveiro do sistema ainda está travado ao iniciar o shell. Um erro do chaveiro agora aparece como tal, e uma agenda salva que não é encontrada é procurada de novo depois de 1, 2, 4 e 8 minutos e, depois, a cada 15 minutos, conectando assim que o chaveiro é destravado.",
+        "As Configurações abrem sem erro no Omarchy 4.6.1, e o teclado volta a funcionar nelas (Esc, setas)."
+      ],
+      es: [
+        "Un calendario ya no se queda en “Ningún calendario iCal conectado” para siempre cuando el llavero del sistema sigue bloqueado al iniciar el shell. Un error del llavero ahora se muestra como tal, y un calendario guardado que no se encuentra se vuelve a buscar tras 1, 2, 4 y 8 minutos y, después, cada 15 minutos, y se conecta en cuanto se desbloquea el llavero.",
+        "Los Ajustes se abren sin error en Omarchy 4.6.1, y el teclado vuelve a funcionar en ellos (Esc, flechas)."
+      ]
+    }
+  },
+  {
     version: "1.3.0",
     date: "2026-12-08",
     items: {

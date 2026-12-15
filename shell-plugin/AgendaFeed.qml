@@ -7,6 +7,9 @@ Item {
  id:root
  required property var store
  property string sourceId:"ical-url"
+ // Agenda cadastrada (com nome): se o link não for achado, procura de novo.
+ property bool expected:false
+ onExpectedChanged:if(expected&&enabled&&initialized&&!connected&&!working)retryLater()
  property bool initialized:false
  signal saved()
  signal removed()
@@ -64,7 +67,7 @@ Item {
  }
  function refresh(){
   if(working)return
-  if(!connected&&status==="keyring-error"){lookup.running=true;return}
+  if(!connected&&(status==="keyring-error"||expected&&initialized)){lookup.running=true;return}
   if(!enabled||!connected||!secretUrl)return
   refreshLater.stop();status="loading";fetch.requestGeneration=generation;fetch.stdinEnabled=true;fetch.running=true
  }
@@ -131,12 +134,19 @@ Item {
   id:lookup
   command:["secret-tool","lookup","xdg:schema","atoll","key",root.sourceId]
   property string result:""
+  property bool failed:false
   stdout:StdioCollector { onStreamFinished:lookup.result=text.trim() }
+  // O secret-tool sai com 1 tanto sem o item quanto com o chaveiro travado ou fora
+  // do ar; só no segundo caso ele escreve na saída de erro.
+  stderr:StdioCollector { onStreamFinished:lookup.failed=text.trim()!=="" }
   onExited:function(code,exitStatus){
-   var url=code===0?Model.icalUrl(result):null;result=""
+   var url=code===0?Model.icalUrl(result):null,failed=code>1||code!==0&&lookup.failed;result="";lookup.failed=false
    root.secretUrl=url||"";root.connected=!!url;root.initialized=true
-   root.status=url?"loading":code>1?"keyring-error":"disconnected"
-   if(url)refreshLater.restart()
+   root.status=url?"loading":failed?"keyring-error":"disconnected"
+   if(url){retry.stop();root.retries=0;refreshLater.restart()}
+   // O chaveiro ainda travado no boot também pode sumir com o item: agenda já
+   // cadastrada volta a ser procurada nos intervalos das novas tentativas.
+   else if((failed||root.expected)&&root.enabled)root.retryLater()
   }
  }
  Process {
