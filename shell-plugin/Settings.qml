@@ -48,18 +48,17 @@ Item {
     { id: "general", icon: "\uf013" }
   ]
 
+  // O Omarchy abre a sobreposição na tela em foco, que é a da pílula clicada;
+  // targetScreen é só leitura desde o 4.6.1.
   function open(payloadJson) {
     if(root.sharedService)root.sharedService.cava.refreshAvailability()
-    var targetScreen=null
     try {
       var p = JSON.parse(String(payloadJson || "{}"))
       if (p && typeof p.page === "string") root.page = p.page
       if(p&&typeof p.piece==="string")root.selectedPiece=BarLayout.current(configStore.data).findIndex(function(item){return item.id===p.piece})
       if (p && typeof p.language === "string") root.islandLanguage = p.language
-      if (p && typeof p.screen === "string") targetScreen=Quickshell.screens.find(screen => screen.name===p.screen)
     } catch (e) {}
     root.opened = true
-    if(targetScreen)panel.targetScreen=targetScreen
     Qt.callLater(function() { keys.forceActiveFocus() })
   }
   function close() {

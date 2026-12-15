@@ -87,6 +87,7 @@ Item {
    store: root.store
    readonly property string metadataJson: JSON.stringify(root.agendaSourcesMap?.[sourceId] || {})
    readonly property var metadata: JSON.parse(metadataJson)
+   expected: !!metadata.name
    readonly property color sourceColor: /^#[0-9a-f]{6}$/i.test(metadata.color || "") ? metadata.color : root.palette[index]
    onSaved: {
     if (!root.pending || root.pending.feed !== feed) return

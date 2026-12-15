@@ -128,6 +128,47 @@ exit 22
     });
   });
 
+  it('reads the keyring again when it fails at startup or a saved calendar is not found, but not for empty slots', async () => {
+    const stamp = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const start = new Date(Date.now() + 3600 * 1000);
+    const end = new Date(Date.now() + 7200 * 1000);
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'UID:keyring-fixture', 'SUMMARY:Keyring fixture',
+      `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\n');
+    await runQsTest({
+      qmlFile: 'agenda_keyring_retry.qml',
+      expectMarker: 'ISLAND_AGENDA_KEYRING_RETRY_OK',
+      timeoutMs: 10000,
+      files: {
+        'calendar.ics': ics,
+        'config/atoll/config.json': { agenda_sources: { 'ical-url': { name: 'NVGO' } } },
+      },
+      mocks: {
+        'secret-tool': `
+[[ "$1" == lookup ]] || exit 2
+key="\${!#}"
+echo >> "$ISLAND_TEST_DIR/lookup-$key"
+calls=$(wc -l < "$ISLAND_TEST_DIR/lookup-$key")
+case "$key" in
+  locked) (( calls > 2 )) || { echo "secret-tool: Cannot create an item in a locked collection" >&2; exit 1; } ;;
+  ical-url) (( calls > 2 )) || exit 1 ;;
+  *) exit 1 ;;
+esac
+echo "https://example.invalid/$key.ics"
+`,
+        curl: `
+IFS= read -r input
+cat "$ISLAND_TEST_DIR/calendar.ics"
+`,
+      },
+      verify: (sandbox) => {
+        const calls = (key) => sandbox.readFile(`lookup-${key}`).split('\n').length - 1;
+        assert.equal(calls('locked'), 3);
+        assert.equal(calls('ical-url'), 3);
+        for (let i = 2; i <= 10; i++) assert.equal(calls(`ical-url-${i}`), 1);
+      },
+    });
+  });
+
   it('manages 10 multi-source slots, isolates broken feeds, deduplicates reminderIds, and never writes URLs to config.json', async () => {
     await runQsTest({
       qmlFile: 'agenda_sources.qml',
